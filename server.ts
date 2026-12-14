@@ -759,34 +759,34 @@ async function startServer() {
     }
   });
 
-  // Proxy football-data.org (évite le blocage CORS en production)
-  app.get('/api/football/matches', async (req, res) => {
-    const { teamId, status, limit } = req.query;
-    const apiKey = process.env.FOOTBALL_DATA_API_KEY;
-    if (!apiKey) return res.status(500).json({ error: 'API key manquante' });
-    try {
-      const url = `https://api.football-data.org/v4/teams/${teamId}/matches?status=${status}&limit=${limit || 1}`;
-      const response = await fetch(url, { headers: { 'X-Auth-Token': apiKey } });
-      const data = await response.json();
-      res.json(data);
-    } catch (err: any) {
-      res.status(500).json({ error: err.message });
-    }
-  });
+  // Proxy football-data.org (désactivé — pivot extensions capillaires)
+  // app.get('/api/football/matches', async (req, res) => {
+  //   const { teamId, status, limit } = req.query;
+  //   const apiKey = process.env.FOOTBALL_DATA_API_KEY;
+  //   if (!apiKey) return res.status(500).json({ error: 'API key manquante' });
+  //   try {
+  //     const url = `https://api.football-data.org/v4/teams/${teamId}/matches?status=${status}&limit=${limit || 1}`;
+  //     const response = await fetch(url, { headers: { 'X-Auth-Token': apiKey } });
+  //     const data = await response.json();
+  //     res.json(data);
+  //   } catch (err: any) {
+  //     res.status(500).json({ error: err.message });
+  //   }
+  // });
 
-  app.get('/api/football/standings', async (req, res) => {
-    const { competition } = req.query;
-    const apiKey = process.env.FOOTBALL_DATA_API_KEY;
-    if (!apiKey) return res.status(500).json({ error: 'API key manquante' });
-    try {
-      const url = `https://api.football-data.org/v4/competitions/${competition}/standings`;
-      const response = await fetch(url, { headers: { 'X-Auth-Token': apiKey } });
-      const data = await response.json();
-      res.json(data);
-    } catch (err: any) {
-      res.status(500).json({ error: err.message });
-    }
-  });
+  // app.get('/api/football/standings', async (req, res) => {
+  //   const { competition } = req.query;
+  //   const apiKey = process.env.FOOTBALL_DATA_API_KEY;
+  //   if (!apiKey) return res.status(500).json({ error: 'API key manquante' });
+  //   try {
+  //     const url = `https://api.football-data.org/v4/competitions/${competition}/standings`;
+  //     const response = await fetch(url, { headers: { 'X-Auth-Token': apiKey } });
+  //     const data = await response.json();
+  //     res.json(data);
+  //   } catch (err: any) {
+  //     res.status(500).json({ error: err.message });
+  //   }
+  // });
 
   app.get('/sitemap.xml', (req, res) => {
     res.setHeader('Content-Type', 'application/xml');
@@ -798,12 +798,12 @@ async function startServer() {
     res.sendFile(path.join(__dirname, 'public', 'robots.txt'));
   });
 
-  // === FAN CHAT IA (Phase 1A) ===
-  const { registerFanChatRoute } = await import('./src/server/routes/fanChat.js');
-  const { registerAdminTestMascotsRoute } = await import('./src/server/routes/adminTestMascots.js');
-  registerFanChatRoute(app);
-  registerAdminTestMascotsRoute(app);
-  console.log("✅ Fan Chat IA routes mounted");
+  // === FAN CHAT IA (Phase 1A) — désactivé pivot extensions capillaires ===
+  // const { registerFanChatRoute } = await import('./src/server/routes/fanChat.js');
+  // const { registerAdminTestMascotsRoute } = await import('./src/server/routes/adminTestMascots.js');
+  // registerFanChatRoute(app);
+  // registerAdminTestMascotsRoute(app);
+  // console.log("✅ Fan Chat IA routes mounted");
 
   if (process.env.NODE_ENV !== "production") {
     const vite = await createViteServer({
