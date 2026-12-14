@@ -1,7 +1,6 @@
 import { Translation } from '../types';
-import { Truck, Info, Calendar, MapPin, Mail, Zap } from 'lucide-react';
+import { Truck, Info, MapPin, Mail, Zap } from 'lucide-react';
 import { Helmet } from 'react-helmet-async';
-import { SITE_CONFIG } from '../config/siteConfig';
 
 interface ShippingPageProps {
   t: Translation;
@@ -24,7 +23,7 @@ export const ShippingPage = ({ t }: ShippingPageProps) => {
     <div className="min-h-screen bg-slate-950 pt-32 pb-24 px-6">
       <Helmet>
         <title>Livraison & Expédition | GlowWorld 2026</title>
-        <meta name="description" content="Informations sur les délais de livraison et l'expédition de vos bracelets LED GlowWorld 2026." />
+        <meta name="description" content="Informations sur les délais de livraison et l'expédition de vos extensions capillaires Glowworld Hair." />
       </Helmet>
 
       <div className="max-w-4xl mx-auto">
@@ -33,7 +32,7 @@ export const ShippingPage = ({ t }: ShippingPageProps) => {
             Livraison & <span className="text-[#002395]">Expédition</span>
           </h1>
           <p className="text-xl text-white/70 max-w-2xl mx-auto leading-relaxed">
-            Tous nos bracelets sont expédiés directement depuis notre entrepôt partenaire à <span className="text-white font-bold">Hong Kong</span> via <span className="text-[#002395] font-bold">Shipbear</span>, l'un des leaders mondiaux du dropshipping express.
+            Toutes nos extensions sont expédiées depuis notre entrepôt partenaire en <span className="text-white font-bold">Asie</span> via <span className="text-[#002395] font-bold">Shipbear</span>, l'un des leaders mondiaux du dropshipping express.
           </p>
         </header>
 
@@ -97,34 +96,34 @@ export const ShippingPage = ({ t }: ShippingPageProps) => {
               </li>
               <li className="flex gap-3">
                 <span className="text-[#002395] font-bold">•</span>
-                Les délais peuvent varier selon la période (forte demande pendant l'Été du Foot)
+                Les délais peuvent varier selon la période (forte demande saisonnière)
               </li>
             </ul>
           </section>
 
-          {/* Football Summer Guarantee */}
-          <section className="bg-[#ED2939]/10 p-8 rounded-3xl border border-[#ED2939]/30 relative overflow-hidden group">
+          {/* Delivery Guarantee */}
+          <section className="bg-[#002395]/10 p-8 rounded-3xl border border-[#002395]/30 relative overflow-hidden group">
             <div className="absolute -right-8 -bottom-8 opacity-10 group-hover:scale-110 transition-transform duration-500">
-              <Calendar className="w-32 h-32 text-[#ED2939]" />
+              <Truck className="w-32 h-32 text-[#002395]" />
             </div>
             <div className="flex items-center gap-3 mb-6">
-              <Calendar className="w-6 h-6 text-[#ED2939]" />
-              <h2 className="text-2xl font-black uppercase italic text-[#ED2939]" style={{ fontFamily: "'Bebas Neue', cursive" }}>
-                l'Été du Foot 2026 ⚽
+              <Truck className="w-6 h-6 text-[#002395]" />
+              <h2 className="text-2xl font-black uppercase italic text-[#002395]" style={{ fontFamily: "'Bebas Neue', cursive" }}>
+                {t._lang === 'fr' ? 'Garantie Livraison' : t._lang === 'en' ? 'Delivery Guarantee' : 'Garantía de Entrega'}
               </h2>
             </div>
             <p className="text-lg font-bold leading-tight">
               {t._lang === 'fr' ? (
                 <>
-                  Toutes les commandes passées avant le <span className="text-[#ED2939]">{SITE_CONFIG.deliveryGuaranteeDate.fr}</span> sont garanties livrées avant le coup d'envoi du <span className="text-[#ED2939]">{SITE_CONFIG.launchDateDisplay.fr}</span>.
+                  Votre commande est garantie livrée dans les délais indiqués ou nous vous remboursons les frais de livraison. Satisfaction client <span className="text-[#002395]">garantie</span>.
                 </>
               ) : t._lang === 'en' ? (
                 <>
-                  All orders placed before <span className="text-[#ED2939]">{SITE_CONFIG.deliveryGuaranteeDate.en}</span> are guaranteed to be delivered before the kickoff on <span className="text-[#ED2939]">{SITE_CONFIG.launchDateDisplay.en}</span>.
+                  Your order is guaranteed to be delivered within the indicated timeframes or we refund your shipping costs. Customer satisfaction <span className="text-[#002395]">guaranteed</span>.
                 </>
               ) : (
                 <>
-                  Todos los pedidos realizados antes del <span className="text-[#ED2939]">{SITE_CONFIG.deliveryGuaranteeDate.es}</span> están garantizados para ser entregados antes del inicio del <span className="text-[#ED2939]">{SITE_CONFIG.launchDateDisplay.es}</span>.
+                  Tu pedido está garantizado para ser entregado en los plazos indicados o te reembolsamos los gastos de envío. Satisfacción del cliente <span className="text-[#002395]">garantizada</span>.
                 </>
               )}
             </p>
