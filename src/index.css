@@ -1,10 +1,20 @@
 @import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700&display=swap');
 @import "tailwindcss";
 
+:root {
+  --accent: #C8785A;
+  --accent-secondary: #D4A574;
+  --bg: #FDFAF6;
+  --bg-card: #FFFFFF;
+  --text: #1A1A1A;
+  --text-muted: #6B5B4E;
+  --badge-premium: #8B6F5C;
+}
+
 @layer base {
   body {
-    background-color: #020617;
-    color: #ffffff;
+    background-color: #FDFAF6;
+    color: #1A1A1A;
     font-family: "Inter", ui-sans-serif, system-ui, sans-serif;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
@@ -13,26 +23,14 @@
 
 @layer utilities {
   .glow-text {
-    text-shadow: 0 0 10px rgba(0, 242, 255, 0.5), 0 0 20px rgba(0, 242, 255, 0.3);
+    text-shadow: 0 1px 8px rgba(200, 120, 100, 0.25);
   }
   .glow-border {
-    box-shadow: 0 0 15px rgba(0, 242, 255, 0.2);
+    box-shadow: 0 2px 12px rgba(0,0,0,0.08);
   }
   .neon-button {
     position: relative;
     overflow: hidden;
     transition: all 300ms cubic-bezier(0.4, 0, 0.2, 1);
-    box-shadow: 0 0 10px rgba(0, 242, 255, 0.3);
   }
-  .neon-button:hover {
-    box-shadow: 0 0 20px rgba(0, 242, 255, 0.6);
-  }
-}
-
-@keyframes spin-slow {
-  from { transform: rotate(0deg); }
-  to { transform: rotate(360deg); }
-}
-.animate-spin-slow {
-  animation: spin-slow 8s linear infinite;
 }
