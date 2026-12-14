@@ -13,7 +13,6 @@ import { Navbar } from './components/Navbar';
 import { Footer } from './components/Footer';
 import { CartDrawer } from './components/CartDrawer';
 import { SocialProof } from './components/SocialProof';
-import { HowItWorks } from './components/HowItWorks';
 import { ScrollToTop } from './components/ScrollToTop';
 import { CookieConsent } from './components/CookieConsent';
 
@@ -71,7 +70,7 @@ function AppContent() {
 
       <main className="flex-1">
         <Routes>
-          <Route path="/" element={<><HomePage onAddToCart={addToCart} t={t} /><HowItWorks t={t} /></>} />
+          <Route path="/" element={<HomePage onAddToCart={addToCart} t={t} />} />
           <Route path="/catalog" element={<CatalogPage onAddToCart={addToCart} t={t} />} />
           <Route path="/product/:id" element={<ProductPage onAddToCart={addToCart} t={t} />} />
           <Route path="/blog" element={<BlogPage t={t} />} />

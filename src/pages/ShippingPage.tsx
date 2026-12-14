@@ -1,7 +1,6 @@
 import { Translation } from '../types';
 import { Truck, Info, Calendar, MapPin, Mail, Zap } from 'lucide-react';
 import { Helmet } from 'react-helmet-async';
-import { SITE_CONFIG } from '../config/siteConfig';
 
 interface ShippingPageProps {
   t: Translation;
@@ -97,36 +96,25 @@ export const ShippingPage = ({ t }: ShippingPageProps) => {
               </li>
               <li className="flex gap-3">
                 <span className="text-[#002395] font-bold">•</span>
-                Les délais peuvent varier selon la période (forte demande pendant l'Été du Foot)
+                Les délais peuvent varier selon la période et la destination
               </li>
             </ul>
           </section>
 
-          {/* Football Summer Guarantee */}
-          <section className="bg-[#ED2939]/10 p-8 rounded-3xl border border-[#ED2939]/30 relative overflow-hidden group">
-            <div className="absolute -right-8 -bottom-8 opacity-10 group-hover:scale-110 transition-transform duration-500">
-              <Calendar className="w-32 h-32 text-[#ED2939]" />
-            </div>
+          {/* Delivery Guarantee */}
+          <section className="bg-rose-500/10 p-8 rounded-3xl border border-rose-400/30 relative overflow-hidden">
             <div className="flex items-center gap-3 mb-6">
-              <Calendar className="w-6 h-6 text-[#ED2939]" />
-              <h2 className="text-2xl font-black uppercase italic text-[#ED2939]" style={{ fontFamily: "'Bebas Neue', cursive" }}>
-                l'Été du Foot 2026 ⚽
+              <Calendar className="w-6 h-6 text-rose-400" />
+              <h2 className="text-2xl font-black uppercase italic text-rose-400" style={{ fontFamily: "'Bebas Neue', cursive" }}>
+                {t._lang === 'fr' ? 'Livraison Garantie' : t._lang === 'en' ? 'Delivery Guarantee' : 'Entrega Garantizada'}
               </h2>
             </div>
             <p className="text-lg font-bold leading-tight">
-              {t._lang === 'fr' ? (
-                <>
-                  Toutes les commandes passées avant le <span className="text-[#ED2939]">{SITE_CONFIG.deliveryGuaranteeDate.fr}</span> sont garanties livrées avant le coup d'envoi du <span className="text-[#ED2939]">{SITE_CONFIG.launchDateDisplay.fr}</span>.
-                </>
-              ) : t._lang === 'en' ? (
-                <>
-                  All orders placed before <span className="text-[#ED2939]">{SITE_CONFIG.deliveryGuaranteeDate.en}</span> are guaranteed to be delivered before the kickoff on <span className="text-[#ED2939]">{SITE_CONFIG.launchDateDisplay.en}</span>.
-                </>
-              ) : (
-                <>
-                  Todos los pedidos realizados antes del <span className="text-[#ED2939]">{SITE_CONFIG.deliveryGuaranteeDate.es}</span> están garantizados para ser entregados antes del inicio del <span className="text-[#ED2939]">{SITE_CONFIG.launchDateDisplay.es}</span>.
-                </>
-              )}
+              {t._lang === 'fr'
+                ? "Toutes nos commandes sont expédiées sous 24h ouvrées. Satisfaction garantie ou remboursée sous 30 jours."
+                : t._lang === 'en'
+                  ? "All orders are shipped within 24 business hours. Satisfaction guaranteed or refunded within 30 days."
+                  : "Todos los pedidos se envían en 24 horas hábiles. Satisfacción garantizada o reembolsada en 30 días."}
             </p>
           </section>
         </div>

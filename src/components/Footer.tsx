@@ -20,10 +20,10 @@ export const Footer = ({ t }: FooterProps) => {
           </Link>
           <p className="text-white/50 text-sm mb-6">
             {t._lang === 'fr'
-              ? 'Vivez l\'Été du Foot 2026 comme jamais auparavant. La technologie au service de la passion.'
+              ? 'Extensions et clips capillaires premium. Transformez votre coiffure en 2 minutes.'
               : t._lang === 'en'
-                ? 'Experience the 2026 Football Summer like never before. Technology in the service of passion.'
-                : 'Vive la el Verano del Fútbol 2026 como nunca antes. La tecnología al servicio de la pasión.'}
+                ? 'Premium hair extensions and clips. Transform your hairstyle in 2 minutes.'
+                : 'Extensiones y clips capilares premium. Transforma tu peinado en 2 minutos.'}
           </p>
           <div className="flex gap-4">
             <Instagram className="w-5 h-5 hover:text-france-blue cursor-pointer" />
@@ -58,10 +58,10 @@ export const Footer = ({ t }: FooterProps) => {
           <h4 className="font-bold uppercase tracking-widest text-xs mb-6">Newsletter</h4>
           <p className="text-sm text-white/50 mb-4">
             {t._lang === 'fr'
-              ? 'Recevez les offres exclusives et les alertes matchs.'
+              ? 'Recevez les nouveautés et offres exclusives en avant-première.'
               : t._lang === 'en'
-                ? 'Get exclusive offers and match alerts.'
-                : 'Recibe ofertas exclusivas y alertas de partidos.'}
+                ? 'Get new arrivals and exclusive offers first.'
+                : 'Recibe novedades y ofertas exclusivas en primicia.'}
           </p>
           <div className="flex gap-2">
             <input

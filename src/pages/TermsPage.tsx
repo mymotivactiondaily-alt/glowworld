@@ -14,7 +14,7 @@ export const TermsPage = () => (
     <section className="mb-8">
       <h2 className="text-xl font-bold mb-4">Article 2 — Produits</h2>
       <p className="text-white/60">
-        Les bracelets LED Sound Reactive GlowWorld sont des accessoires électroniques conçus pour le divertissement.
+        Les extensions capillaires et clips GlowWorld sont des accessoires beauté conçus pour un usage personnel.
         Les photographies et descriptions des produits sont les plus fidèles possibles mais ne sauraient engager 
         la responsabilité du vendeur en cas de légères différences.
       </p>
@@ -90,7 +90,7 @@ export const TermsPage = () => (
       <h2 className="text-xl font-bold mb-4">Article 9 — Responsabilité</h2>
       <p className="text-white/60">
         GlowWorld ne pourra être tenu responsable de tout dommage résultant d'une mauvaise utilisation du produit.
-        Les bracelets LED sont des accessoires de divertissement et ne sont pas des dispositifs médicaux.
+        Les extensions capillaires et clips sont des accessoires beauté et ne sont pas des dispositifs médicaux.
       </p>
     </section>
 

@@ -10,10 +10,10 @@ export const PartnersPage = ({ t }: PartnersPageProps) => (
     <h1 className="text-4xl font-black uppercase tracking-tighter mb-8">{t.partners}</h1>
     <p className="text-white/70 text-lg mb-12">
       {t._lang === 'fr'
-        ? "GlowWorld collabore avec un réseau mondial de leaders technologiques et de spécialistes de l'événementiel pour garantir une expérience immersive sans précédent lors de l'Été du Foot 2026."
+        ? "GlowWorld collabore avec un réseau mondial de fournisseurs capillaires et de spécialistes beauté pour garantir des extensions et clips de qualité supérieure."
         : t._lang === 'en'
-          ? 'GlowWorld collaborates with a global network of technology leaders and event specialists to ensure an unprecedented immersive experience during the 2026 Football Summer.'
-          : 'GlowWorld colabora con una red global de líderes tecnológicos y especialistas en eventos para garantizar una experiencia inmersiva sin precedentes durante el Verano del Fútbol 2026.'}
+          ? 'GlowWorld collaborates with a global network of hair suppliers and beauty specialists to guarantee superior quality extensions and clips.'
+          : 'GlowWorld colabora con una red global de proveedores capilares y especialistas en belleza para garantizar extensiones y clips de calidad superior.'}
     </p>
 
     <section className="mb-12">
@@ -35,8 +35,8 @@ export const PartnersPage = ({ t }: PartnersPageProps) => (
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6 not-prose">
         {[
           {
-            t: t._lang === 'fr' ? 'Innovation LED' : 'LED Innovation',
-            d: t._lang === 'fr' ? 'Composants de pointe pour une luminosité et une réactivité maximales.' : 'Cutting-edge components for maximum brightness and responsiveness.',
+            t: t._lang === 'fr' ? 'Qualité des Matières' : 'Material Quality',
+            d: t._lang === 'fr' ? 'Fibres synthétiques premium sélectionnées pour leur douceur et leur résistance.' : 'Premium synthetic fibres selected for softness and durability.',
           },
           {
             t: t._lang === 'fr' ? 'Logistique Internationale' : 'Global Logistics',
@@ -47,8 +47,8 @@ export const PartnersPage = ({ t }: PartnersPageProps) => (
             d: t._lang === 'fr' ? 'Engagement vers des matériaux durables et des processus de fabrication responsables.' : 'Commitment to sustainable materials and responsible manufacturing processes.',
           },
           {
-            t: t._lang === 'fr' ? 'Sound-Sync Technology' : 'Sound-Sync Technology',
-            d: t._lang === 'fr' ? 'Micro intégré haute sensibilité et réaction sonore en 0.1 seconde pour une immersion totale.' : 'High-sensitivity built-in microphone and 0.1-second sound reaction for total immersion.',
+            t: t._lang === 'fr' ? 'Clips Invisibles' : 'Invisible Clips',
+            d: t._lang === 'fr' ? 'Système de fixation discret testé pour tenir toute la journée sans abîmer les cheveux.' : 'Discreet fastening system tested to hold all day without damaging hair.',
           },
         ].map((item, i) => (
           <div key={i} className="p-6 bg-white/5 rounded-2xl border border-white/10">

@@ -18,7 +18,7 @@ export const BlogPostPage = ({ t }: BlogPostPageProps) => {
         <h1 className="text-4xl font-black mb-8">
           {t._lang === 'fr' ? 'Article non trouvé' : t._lang === 'en' ? 'Article not found' : 'Artículo no encontrado'}
         </h1>
-        <Link to="/blog" className="inline-flex items-center gap-2 text-france-blue font-bold hover:underline">
+        <Link to="/blog" className="inline-flex items-center gap-2 text-rose-400 font-bold hover:underline">
           <ArrowLeft className="w-4 h-4" />
           {t._lang === 'fr' ? 'Retour au blog' : t._lang === 'en' ? 'Back to blog' : 'Volver al blog'}
         </Link>
@@ -64,7 +64,7 @@ export const BlogPostPage = ({ t }: BlogPostPageProps) => {
               <ArrowLeft className="w-4 h-4" /> {t.blog}
             </Link>
             <div className="flex items-center gap-3 mb-4">
-              <span className="px-3 py-1 bg-france-blue rounded-full text-[10px] font-black uppercase tracking-widest">{post.category}</span>
+              <span className="px-3 py-1 bg-rose-500 rounded-full text-[10px] font-black uppercase tracking-widest">{post.category}</span>
               <span className="text-white/60 text-xs font-bold">{post.date}</span>
             </div>
             <h1 className="text-4xl md:text-6xl font-black uppercase tracking-tighter leading-none">{post.title}</h1>
@@ -75,22 +75,19 @@ export const BlogPostPage = ({ t }: BlogPostPageProps) => {
       {/* Content */}
       <div className="max-w-4xl mx-auto px-6 py-16">
         <div className="flex items-center gap-4 mb-12 pb-12 border-b border-white/10">
-          <div className="w-12 h-12 rounded-full bg-france-blue flex items-center justify-center font-bold text-xl">G</div>
+          <div className="w-12 h-12 rounded-full bg-rose-500 flex items-center justify-center font-bold text-xl">G</div>
           <div>
-            <div className="font-bold">{post.author}</div>
+            <div className="font-bold">{post.author || 'GlowWorld'}</div>
             <div className="text-xs text-white/40">
-              {post.readTime} {t._lang === 'fr' ? 'de lecture' : t._lang === 'en' ? 'read' : 'de lectura'}
+              {post.readTime ? `${post.readTime} min` : ''} {t._lang === 'fr' ? 'de lecture' : t._lang === 'en' ? 'read' : 'de lectura'}
             </div>
           </div>
         </div>
 
-        <div className="prose prose-invert prose-lg max-w-none">
-          {post.content.split('\n\n').map((paragraph, i) => (
-            <p key={i} className="text-white/70 leading-relaxed mb-6">
-              {paragraph.trim()}
-            </p>
-          ))}
-        </div>
+        <div
+          className="prose prose-invert prose-lg max-w-none"
+          dangerouslySetInnerHTML={{ __html: post.content || '' }}
+        />
 
         {/* Similar Posts */}
         <div className="mt-24 pt-24 border-t border-white/10">
@@ -108,7 +105,7 @@ export const BlogPostPage = ({ t }: BlogPostPageProps) => {
                     referrerPolicy="no-referrer"
                   />
                 </div>
-                <h3 className="text-xl font-bold group-hover:text-france-blue transition-colors">{p.title}</h3>
+                <h3 className="text-xl font-bold group-hover:text-rose-400 transition-colors">{p.title}</h3>
               </Link>
             ))}
           </div>

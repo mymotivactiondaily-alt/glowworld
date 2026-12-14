@@ -26,14 +26,14 @@ export const SuccessPage = ({ t }: SuccessPageProps) => {
       </h1>
       <p className="text-xl text-white/70 mb-12">
         {t._lang === 'fr'
-          ? 'Un email de confirmation vient de vous être envoyé. Votre bracelet LED sera expédié sous 24h.'
+          ? 'Un email de confirmation vient de vous être envoyé. Votre commande sera expédiée sous 24h.'
           : t._lang === 'en'
-            ? 'A confirmation email has been sent to you. Your LED wristband will be shipped within 24h.'
-            : 'Se ha enviado un correo de confirmación. Tu pulsera LED será enviada en 24h.'}
+            ? 'A confirmation email has been sent to you. Your order will be shipped within 24h.'
+            : 'Se ha enviado un correo de confirmación. Tu pedido será enviado en 24h.'}
       </p>
       <Link
         to="/"
-        className="inline-block bg-france-blue text-white font-black px-10 py-4 rounded-full uppercase tracking-widest hover:bg-blue-700 transition-all"
+        className="inline-block bg-rose-500 text-white font-black px-10 py-4 rounded-full uppercase tracking-widest hover:bg-rose-400 transition-all"
       >
         {t._lang === 'fr' ? "Retour à l'accueil" : t._lang === 'en' ? 'Back to home' : 'Volver al inicio'}
       </Link>
