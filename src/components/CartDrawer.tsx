@@ -1,7 +1,6 @@
 import { AnimatePresence, motion } from 'motion/react';
 import { ShoppingCart, X, CheckCircle, Loader2 } from 'lucide-react';
 import type { CartItem, Translation } from '../types';
-import { PRODUCTS } from '../constants';
 
 interface CartDrawerProps {
   isOpen: boolean;
@@ -68,17 +67,17 @@ export const CartDrawer = ({
                 cart.map((item) => (
                     <div key={item.id} className="flex gap-4 group">
                       <div className="w-20 h-20 rounded-lg overflow-hidden flex-shrink-0 border border-white/10">
-                        <img 
-                          src={item.image} 
-                          alt={item.name[t._lang as 'fr' | 'en' | 'es'] || item.name.fr} 
-                          className="w-full h-full object-cover" 
-                          referrerPolicy="no-referrer" 
+                        <img
+                          src={item.image}
+                          alt={item.name}
+                          className="w-full h-full object-cover"
+                          referrerPolicy="no-referrer"
                         />
                       </div>
                       <div className="flex-1">
                         <div className="flex justify-between items-start mb-1">
                           <h4 className="font-bold text-sm leading-tight">
-                            {item.name[t._lang as 'fr' | 'en' | 'es'] || item.name.fr}
+                            {item.name}
                           </h4>
                           <button onClick={() => onRemove(item.id)} className="text-white/40 hover:text-france-red">
                             <X className="w-4 h-4" />
@@ -108,54 +107,14 @@ export const CartDrawer = ({
 
             {cart.length > 0 && (
               <div className="pt-8 border-t border-white/10 mt-auto">
-                {/* Upsell — Pack Duo Dynamique */}
-                {(() => {
-                  const BRACELET_TO_PACK: Record<string, string> = {
-                    'france-pro': 'pack-france',
-                    'brazil-pro': 'pack-brazil',
-                    'usa-pro': 'pack-usa',
-                    'argentina-pro': 'pack-argentina',
-                    'mexico-pro': 'pack-mexico',
-                    'canada-pro': 'pack-canada',
-                    'portugal-pro': 'pack-portugal',
-                    'spain-pro': 'pack-spain',
-                  };
-
-                  const targetPackId = cart.length === 1 && cart[0].quantity === 1 ? BRACELET_TO_PACK[cart[0].id] : null;
-                  if (!targetPackId) return null;
-
-                  const duoPack = PRODUCTS.find(p => p.id === targetPackId);
-                  if (!duoPack) return null;
-
-                  return (
-                    <div className="mb-6 p-4 bg-france-blue/20 border border-france-blue/30 rounded-xl">
-                      <p className="text-xs font-bold mb-2 text-france-blue uppercase tracking-wider">
-                        🔥 OFFRE DU MOMENT
-                      </p>
-                      <p className="text-sm mb-3">
-                        Offrez un 2ème bracelet <strong>{duoPack.team}</strong> et économisez {Math.round((cart[0].price * 2) - duoPack.price)}€ avec le <strong>Pack Duo à {duoPack.price}€ !</strong>
-                      </p>
-                      <button 
-                        onClick={() => {
-                          onRemove(cart[0].id);
-                          onAddToCart(duoPack);
-                        }}
-                        className="text-xs font-black uppercase underline hover:text-france-blue decoration-2 underline-offset-4"
-                      >
-                        AJOUTER LE PACK DUO →
-                      </button>
-                    </div>
-                  );
-                })()}
-
                 <div className="flex justify-between items-center mb-6">
                   <span className="text-white/60 font-bold uppercase tracking-widest text-xs">{t.cart_total}</span>
-                  <span className="text-3xl font-black text-france-red">{total.toFixed(2)}€</span>
+                  <span className="text-3xl font-black text-rose-400">{total.toFixed(2)}€</span>
                 </div>
                 <button
                   onClick={onCheckout}
                   disabled={isCheckingOut}
-                  className="w-full bg-france-blue hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed text-white font-black py-4 rounded-xl uppercase tracking-widest transition-all relative flex items-center justify-center gap-2"
+                  className="w-full bg-rose-500 hover:bg-rose-400 disabled:opacity-50 disabled:cursor-not-allowed text-white font-black py-4 rounded-xl uppercase tracking-widest transition-all relative flex items-center justify-center gap-2"
                 >
                   {isCheckingOut ? (
                     <><Loader2 className="w-5 h-5 animate-spin" /> Chargement...</>

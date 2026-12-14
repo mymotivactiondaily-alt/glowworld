@@ -16,7 +16,6 @@ import { SocialProof } from './components/SocialProof';
 import { HowItWorks } from './components/HowItWorks';
 import { ScrollToTop } from './components/ScrollToTop';
 import { CookieConsent } from './components/CookieConsent';
-import { UrgencyBanner } from './components/UrgencyBanner';
 
 // Pages
 import { HomePage } from './pages/HomePage';
@@ -33,7 +32,6 @@ import { PrivacyPage } from './pages/PrivacyPage';
 import { TermsPage } from './pages/TermsPage';
 import { ShippingPage } from './pages/ShippingPage';
 import { AdminPage } from './pages/AdminPage';
-import { FanPage } from './pages/FanPage';
 import { NotFoundPage } from './pages/NotFoundPage';
 
 function AppContent() {
@@ -68,9 +66,8 @@ function AppContent() {
   return (
     <div className="min-h-screen flex flex-col">
       <ScrollToTop />
-      <UrgencyBanner />
       <Navbar cartCount={cartCount} onOpenCart={() => setIsCartOpen(true)} lang={lang} setLang={setLang} t={t} />
-      {!location.pathname.startsWith('/fan') && <SocialProof />}
+      <SocialProof />
 
       <main className="flex-1">
         <Routes>
@@ -79,7 +76,6 @@ function AppContent() {
           <Route path="/product/:id" element={<ProductPage onAddToCart={addToCart} t={t} />} />
           <Route path="/blog" element={<BlogPage t={t} />} />
           <Route path="/blog/:slug" element={<BlogPostPage t={t} />} />
-          <Route path="/fan/:country" element={<FanPage />} />
           <Route path="/about" element={<AboutPage t={t} />} />
           <Route path="/partners" element={<PartnersPage t={t} />} />
           <Route path="/success" element={<SuccessPage t={t} />} />

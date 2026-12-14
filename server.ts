@@ -7,7 +7,6 @@ import Stripe from "stripe";
 import dotenv from "dotenv";
 import { Resend } from 'resend';
 import admin from 'firebase-admin';
-import { LAUNCH_OFFER_ACTIVE, LAUNCH_PRICE, REGULAR_PRICE } from './src/constants.js';
 
 dotenv.config();
 
@@ -105,7 +104,7 @@ async function createShopifyOrder(orderData: any, session: any) {
             ? (typeof item.name === 'object' ? (item.name.fr || item.name.en || item.name.es) : item.name)
             : item.id,
           quantity: item.qty || 1,
-          price: item.price ? String(item.price) : String(LAUNCH_OFFER_ACTIVE ? LAUNCH_PRICE : REGULAR_PRICE), // Dynamic price from metadata
+          price: item.price ? String(item.price) : '29.90',
           requires_shipping: true,
         })),
         shipping_address: shipping ? {
@@ -798,12 +797,6 @@ async function startServer() {
     res.sendFile(path.join(__dirname, 'public', 'robots.txt'));
   });
 
-  // === FAN CHAT IA (Phase 1A) ===
-  const { registerFanChatRoute } = await import('./src/server/routes/fanChat.js');
-  const { registerAdminTestMascotsRoute } = await import('./src/server/routes/adminTestMascots.js');
-  registerFanChatRoute(app);
-  registerAdminTestMascotsRoute(app);
-  console.log("✅ Fan Chat IA routes mounted");
 
   if (process.env.NODE_ENV !== "production") {
     const vite = await createViteServer({

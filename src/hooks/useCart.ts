@@ -64,7 +64,7 @@ export const useCart = () => {
   const addToCart = (product: Product) => {
     trackEvent('add_to_cart', {
       item_id: product.id,
-      item_name: product.name.fr,
+      item_name: product.name,
       price: product.price,
       currency: 'EUR',
     });

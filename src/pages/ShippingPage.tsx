@@ -24,7 +24,7 @@ export const ShippingPage = ({ t }: ShippingPageProps) => {
     <div className="min-h-screen bg-slate-950 pt-32 pb-24 px-6">
       <Helmet>
         <title>Livraison & Expédition | GlowWorld 2026</title>
-        <meta name="description" content="Informations sur les délais de livraison et l'expédition de vos bracelets LED GlowWorld 2026." />
+        <meta name="description" content="Informations sur les délais de livraison et l'expédition de vos extensions capillaires GlowWorld." />
       </Helmet>
 
       <div className="max-w-4xl mx-auto">
@@ -33,7 +33,7 @@ export const ShippingPage = ({ t }: ShippingPageProps) => {
             Livraison & <span className="text-[#002395]">Expédition</span>
           </h1>
           <p className="text-xl text-white/70 max-w-2xl mx-auto leading-relaxed">
-            Tous nos bracelets sont expédiés directement depuis notre entrepôt partenaire à <span className="text-white font-bold">Hong Kong</span> via <span className="text-[#002395] font-bold">Shipbear</span>, l'un des leaders mondiaux du dropshipping express.
+            Toutes nos extensions et clips capillaires sont expédiés directement depuis notre entrepôt partenaire à <span className="text-white font-bold">Hong Kong</span> via <span className="text-[#002395] font-bold">Shipbear</span>, l'un des leaders mondiaux du dropshipping express.
           </p>
         </header>
 

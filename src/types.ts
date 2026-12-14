@@ -1,12 +1,14 @@
 export interface Product {
   id: string;
-  name: { fr: string; en: string; es: string };
+  name: string;
   price: number;
-  team: 'France' | 'Brésil' | 'Argentine' | 'USA' | 'Mexique' | 'Canada' | 'Portugal' | 'Espagne' | 'Pack';
+  category: 'extension' | 'clip' | 'pack';
   image: string;
-  description: { fr: string; en: string; es: string };
+  description: string;
   longDescription?: string;
   features: string[];
+  length?: string;
+  texture?: string;
   isPremium?: boolean;
   isAvailable?: boolean;
 }
@@ -22,8 +24,8 @@ export interface BlogPost {
   date: string;
   image: string;
   slug: string;
-  content: string;
-  readTime?: string;
+  content?: string;
+  readTime?: number;
   category?: string;
   author?: string;
 }
@@ -85,8 +87,6 @@ export interface Translation {
   cart_upsell_title: string;
   cart_upsell_desc: string;
   cart_upsell_cta: string;
-  launch_offer_badge: string;
-  mascot_included: string;
   hero_btn_primary: string;
   hero_btn_secondary: string;
 }

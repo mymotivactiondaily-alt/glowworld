@@ -1,5 +1,5 @@
 import { Helmet } from 'react-helmet-async';
-import { Zap, Mic2 } from 'lucide-react';
+import { Scissors, Sparkles } from 'lucide-react';
 import type { Translation } from '../types';
 
 interface AboutPageProps {
@@ -22,39 +22,32 @@ export const AboutPage = ({ t }: AboutPageProps) => {
       </h1>
       <p className="text-xl text-white/70 leading-relaxed mb-12">
         {t._lang === 'fr'
-          ? "GlowWorld est né d'une idée simple : rendre l'expérience de l'Été du Foot encore plus immersive. Nos bracelets LED Sound Reactive détectent automatiquement l'ambiance autour de toi et s'illuminent à chaque cri, chaque but, chaque hymne. Pas d'app, pas de configuration — juste la magie de la lumière au service de ta passion."
+          ? "GlowWorld est né d'une conviction : chaque femme mérite de transformer sa coiffure en minutes, sans coiffeur et sans engagement. Nos extensions clip et clips capillaires premium offrent un résultat naturel immédiat — beauté accessible, pour toutes, au quotidien."
           : t._lang === 'en'
-            ? "GlowWorld was born from a simple idea: make the Football Summer experience even more immersive. Our Sound Reactive LED wristbands automatically detect the atmosphere around you and light up with every cheer, every goal, every anthem. No app, no setup — just the magic of light serving your passion."
-            : 'GlowWorld nació de una idea simple: hacer la experiencia del Verano del Fútbol aún más inmersiva. Nuestras pulseras LED Sound Reactive detectan automáticamente el ambiente a tu alrededor y se iluminan con cada grito, cada gol, cada himno. Sin app, sin configuración — solo la magia de la luz al servicio de tu pasión.'}
+            ? "GlowWorld was born from a conviction: every woman deserves to transform her hairstyle in minutes, without a hairdresser and without commitment. Our premium clip-in extensions and hair clips deliver immediate natural results — accessible beauty, for everyone, every day."
+            : 'GlowWorld nació de una convicción: toda mujer merece transformar su peinado en minutos, sin peluquero y sin compromiso. Nuestras extensions clip y clips capilares premium ofrecen un resultado natural inmediato — belleza accesible, para todas, cada día.'}
       </p>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mb-12 text-left">
         <div className="p-8 bg-white/5 rounded-3xl border border-white/10">
-          <Zap className="w-10 h-10 text-france-blue mb-4" />
+          <Scissors className="w-10 h-10 text-rose-400 mb-4" />
           <h3 className="text-xl font-bold mb-2">{t.tech_title}</h3>
           <p className="text-sm text-white/60 leading-relaxed">{t.tech_desc}</p>
         </div>
         <div className="p-8 bg-white/5 rounded-3xl border border-white/10">
-          <Mic2 className="w-10 h-10 text-france-blue mb-4" />
+          <Sparkles className="w-10 h-10 text-rose-400 mb-4" />
           <h3 className="text-xl font-bold mb-2">
-            {t._lang === 'fr' ? 'Capteurs Intelligents' : t._lang === 'en' ? 'Smart Sensors' : 'Sensores Inteligentes'}
+            {t._lang === 'fr' ? 'Accessibilité & Simplicité' : t._lang === 'en' ? 'Accessibility & Simplicity' : 'Accesibilidad y Simplicidad'}
           </h3>
           <p className="text-sm text-white/60 leading-relaxed">
             {t._lang === 'fr'
-              ? "Une technologie de détection sonore et de mouvement ultra-précise qui réagit instantanément à l'ambiance du match sans aucune configuration complexe."
+              ? "Nos produits sont conçus pour être posés en 2 minutes, sans aucune expertise préalable. La beauté ne doit pas être compliquée."
               : t._lang === 'en'
-                ? 'Ultra-precise sound and motion detection technology that reacts instantly to the match atmosphere without any complex configuration.'
-                : 'Tecnología de detección de sonido y movimiento ultra precisa que reacciona instantáneamente al ambiente del partido sin ninguna configuración compleja.'}
+                ? 'Our products are designed to be applied in 2 minutes, without any prior expertise. Beauty should not be complicated.'
+                : 'Nuestros productos están diseñados para aplicarse en 2 minutos, sin ninguna experiencia previa. La belleza no debe ser complicada.'}
           </p>
         </div>
       </div>
-
-      <img
-        src="/images/led-wristbands-product.png"
-        className="w-full rounded-3xl mb-12"
-        alt="L'équipe GlowWorld préparant les bracelets LED pour l'Été du Foot 2026"
-        referrerPolicy="no-referrer"
-      />
     </div>
   );
 };
