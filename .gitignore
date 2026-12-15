@@ -60,3 +60,5 @@ coverage/
 *API_KEY*
 *SECRET*
 *_secrets*
+# Playwright CLI output (may contain credentials)
+.playwright-cli/
