@@ -4,10 +4,16 @@ export interface Product {
   price: number;
   image: string;
   description: { fr: string; en: string; es: string };
-  longDescription?: string;
+  longDescription?: string | { fr: string; en: string; es: string };
   features: string[];
   isPremium?: boolean;
   isAvailable?: boolean;
+  category?: 'clips' | 'special' | 'accessoires' | 'kits';
+}
+
+export interface QuizResult {
+  productId: string;
+  reason: string;
 }
 
 export interface CartItem extends Product {
@@ -88,6 +94,44 @@ export interface Translation {
   application_guide: string;
   hero_btn_primary: string;
   hero_btn_secondary: string;
+  hero_badge: string;
+  hero_trust_1: string;
+  hero_trust_2: string;
+  hero_trust_3: string;
+  hero_product_highlight: string;
+  hero_product_price: string;
+  hero_product_badge: string;
+  how_step1_detail: string;
+  how_step2_detail: string;
+  how_step3_detail: string;
+  how_cta: string;
+  quiz_title: string;
+  quiz_subtitle: string;
+  quiz_next: string;
+  quiz_back: string;
+  quiz_see_result: string;
+  quiz_result_title: string;
+  quiz_result_cta: string;
+  quiz_result_browse: string;
+  quiz_q1: string;
+  quiz_q2: string;
+  quiz_q3: string;
+  quiz_q4: string;
+  quiz_q5: string;
+  quiz_nav: string;
+  quiz_nav_badge: string;
+  cat_all: string;
+  cat_clips: string;
+  cat_special: string;
+  cat_other: string;
+  footer_tagline: string;
+  footer_shop: string;
+  footer_help: string;
+  footer_contact: string;
+  footer_instagram: string;
+  footer_legal: string;
+  footer_shipping_page: string;
+  footer_copyright: string;
 }
 
 export interface Order {
