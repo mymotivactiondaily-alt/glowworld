@@ -1,214 +1,191 @@
 ---
-name: GlowWorld 2026
-description: Boutique en ligne nocturne et festive, aux couleurs de la France, sur fond de stade de nuit.
+name: Glowworld Hair
+description: Boutique française de clips et extensions capillaires, chaleureuse et premium, accessible (12-45 €).
 colors:
-  night: "#020617"
-  night-raised: "#0F172A"
-  night-high: "#1E293B"
-  france-blue: "#002395"
-  france-blue-hover: "#1D4ED8"
-  neon-cyan: "#00F2FF"
+  ivory: "#F5F0EB"
+  blush-white: "#FDF7F3"
   white: "#FFFFFF"
-  white-80: "rgba(255, 255, 255, 0.8)"
-  white-70: "rgba(255, 255, 255, 0.7)"
-  white-60: "rgba(255, 255, 255, 0.6)"
-  glass: "rgba(255, 255, 255, 0.05)"
-  glass-border: "rgba(255, 255, 255, 0.1)"
-  slate-muted: "#64748B"
-  success: "#22C55E"
-  error: "#EF4444"
+  terracotta: "#C4714A"
+  sand: "#D4B896"
+  cocoa: "#8B5E3C"
+  cocoa-deep: "#5A4035"
 typography:
   display:
-    fontFamily: "Bebas Neue, cursive"
-    fontSize: "4.5rem"
-    fontWeight: 900
-    letterSpacing: "-0.05em"
+    fontFamily: "Playfair Display, Georgia, serif"
+    fontSize: "clamp(2.2rem, 7vw, 4.5rem)"
+    fontWeight: 700
   headline:
-    fontFamily: "Bebas Neue, cursive"
-    fontSize: "1.875rem"
-    fontWeight: 900
-    letterSpacing: "-0.025em"
-  lead:
-    fontFamily: "Inter, ui-sans-serif, system-ui, sans-serif"
-    fontSize: "1.25rem"
-    fontWeight: 400
-    lineHeight: 1.625
+    fontFamily: "Playfair Display, Georgia, serif"
+    fontSize: "clamp(1.4rem, 4vw, 2.8rem)"
+    fontWeight: 700
+  title:
+    fontFamily: "Playfair Display, Georgia, serif"
+    fontSize: "1.3rem"
+    fontWeight: 700
   body:
     fontFamily: "Inter, ui-sans-serif, system-ui, sans-serif"
     fontSize: "1rem"
     fontWeight: 400
-  label:
+  small:
     fontFamily: "Inter, ui-sans-serif, system-ui, sans-serif"
     fontSize: "0.875rem"
-    fontWeight: 700
-    letterSpacing: "0.05em"
+    fontWeight: 400
   button:
     fontFamily: "Inter, ui-sans-serif, system-ui, sans-serif"
     fontSize: "1rem"
-    fontWeight: 900
-    letterSpacing: "0.1em"
+    fontWeight: 600
+    letterSpacing: "0.02em"
+  badge:
+    fontFamily: "Inter, ui-sans-serif, system-ui, sans-serif"
+    fontSize: "0.7rem"
+    fontWeight: 700
 rounded:
-  lg: "8px"
-  xl: "12px"
-  2xl: "16px"
-  3xl: "24px"
-  full: "9999px"
-spacing:
+  xs: "4px"
   sm: "8px"
-  md: "16px"
-  lg: "24px"
-  xl: "40px"
-  section: "64px"
-  page-top: "128px"
+  md: "12px"
+  lg: "16px"
+  pill: "99px"
+spacing:
+  xs: "8px"
+  sm: "16px"
+  md: "24px"
+  lg: "32px"
+  xl: "64px"
+  section: "80px"
 components:
   button-primary:
-    backgroundColor: "{colors.france-blue}"
-    textColor: "{colors.white}"
+    backgroundColor: "{colors.terracotta}"
+    textColor: "{colors.ivory}"
     typography: "{typography.button}"
-    rounded: "{rounded.full}"
-    padding: "16px 40px"
-  button-primary-hover:
-    backgroundColor: "{colors.france-blue-hover}"
-  button-outline:
-    textColor: "{colors.white}"
+    rounded: "{rounded.sm}"
+    padding: "14px 32px"
+  button-dark:
+    backgroundColor: "{colors.cocoa}"
+    textColor: "{colors.ivory}"
     typography: "{typography.button}"
-    rounded: "{rounded.full}"
-    padding: "16px 40px"
-  input:
-    backgroundColor: "{colors.night-high}"
-    textColor: "{colors.white}"
-    rounded: "{rounded.lg}"
-    padding: "12px 16px"
-  card-glass:
-    backgroundColor: "{colors.glass}"
-    rounded: "{rounded.3xl}"
-  table-panel:
-    backgroundColor: "{colors.night-raised}"
-    rounded: "{rounded.3xl}"
-    padding: "16px 24px"
-  menu-item:
-    textColor: "{colors.white-70}"
-    rounded: "{rounded.xl}"
-    padding: "8px 12px"
+    rounded: "{rounded.sm}"
+    padding: "14px 32px"
+  product-card:
+    backgroundColor: "{colors.white}"
+    textColor: "{colors.cocoa}"
+    rounded: "{rounded.md}"
+    padding: "16px"
+  badge:
+    backgroundColor: "{colors.terracotta}"
+    textColor: "{colors.ivory}"
+    typography: "{typography.badge}"
+    rounded: "{rounded.pill}"
+    padding: "2px 8px"
+  quiz-option:
+    backgroundColor: "{colors.white}"
+    textColor: "{colors.cocoa}"
+    rounded: "{rounded.md}"
+    padding: "14px 20px"
+  footer:
+    backgroundColor: "{colors.cocoa}"
+    textColor: "{colors.ivory}"
+    padding: "48px 16px 24px"
 ---
 
-# Design System: GlowWorld 2026
+# Design System: Glowworld Hair
 
-> Généré depuis le code (`src/index.css`, `index.html`, `ShippingPage`, `UserMenu`, `CookieConsent`, `NotFoundPage`). Les valeurs du frontmatter font foi.
+> **Direction validée par Bruno le 15/12/2026** (voir `etat/glowworld.md` dans le dépôt `qg`) : palette ivoire et terracotta, titres en Playfair Display, ambiance beauté chaleureuse, fin du sombre-néon. Maquette de référence : https://claude.ai/artifact/88phJ1zYyEKjwfz1ByQYZb
 >
-> **Site en refonte.** L'accueil, le catalogue, la fiche produit, la barre de navigation et le pied de page sont actuellement des coquilles vides (« Bientôt disponible »). Ce document décrit le langage visuel des pages encore en place. Il servira de base à la reconstruction, mais si la direction du site change, il faudra le réécrire (`/impeccable document`).
+> Valeurs relevées dans le code de la branche `claude/lucid-noether-1bjcia` (Navbar, accueil, quiz, catalogue, pied de page), en attente de fusion sur `main`. Tant que cette branche n'est pas fusionnée, `main` contient encore l'ancien univers sombre (bracelets LED) : **ne pas s'en inspirer**.
 
 ## Overview
-**Creative North Star : « Le Stade de Nuit »**
+**Creative North Star : « L'Atelier Ivoire »**
 
-GlowWorld se vit comme une tribune la nuit : fond presque noir, lumière qui surgit, titres en capitales condensées qui claquent comme un tifo. Le bleu de France est la couleur de l'appartenance, un cyan néon sert de lueur. Le reste est blanc, modulé en transparence, sur des panneaux de verre fumé.
+Glowworld Hair ressemble à un salon de coiffure chaleureux, pas à une boutique tech. Fond ivoire, accents terracotta, textes brun cacao, titres en serif élégant. L'ambiance est douce, féminine et premium, tout en restant accessible : les prix vont de 12 à 45 €, avec un service client français et un quiz pour trouver son extension.
 
-L'énergie vient de la typographie (Bebas Neue italique en majuscules, très serrée) et de la lumière (lueurs néon). Les surfaces restent sobres, translucides et bordées d'un filet blanc à 10 %.
+Les photos produits porteront l'émotion. Tant que Bruno ne les a pas fournies, elles restent des emplacements vides. L'interface s'efface derrière elles : peu d'effets, des animations avec retenue.
 
 **Key Characteristics:**
-- Fond nuit #020617 (slate-950) sur tout le site.
-- Titres en Bebas Neue, italique, majuscules, serrés.
-- Texte blanc modulé en opacité (80, 70, 60 %) pour la hiérarchie.
-- Panneaux « verre » : blanc 5 % + bordure blanc 10 %, coins de 24 px.
-- Bleu de France (#002395) comme couleur d'action ; cyan néon (#00F2FF) réservé aux lueurs.
-- Boutons en pilule, majuscules, très espacés.
+- Fond ivoire (#F5F0EB), jamais de fond sombre en pleine page.
+- Terracotta (#C4714A) pour l'action, cacao (#8B5E3C) pour le texte et les blocs foncés.
+- Titres en Playfair Display, texte en Inter.
+- Coins doucement arrondis (8 à 16 px), pilules pour les badges.
+- Mise en avant du quiz « Trouve ton extension » et du halo à 39,99 €.
 
 ## Colors
-Une nuit bleutée profonde, un bleu de France pour agir, un cyan électrique pour briller.
+Une palette chaude de salon : ivoire, terracotta, sable et cacao.
 
 ### Primary
-- **Bleu de France** (#002395) : fond des boutons principaux, anneau de focus des champs, mots mis en avant dans les titres.
-- **Bleu de France survol** (#1D4ED8, `blue-700`) : survol du bouton principal.
+- **Terracotta** (#C4714A) : boutons d'action, badges, prix, liens actifs. Voile terracotta à 10-12 % pour les fonds de sélection.
 
 ### Secondary
-- **Cyan néon** (#00F2FF) : uniquement en lumière, via `.glow-text`, `.glow-border` et `.neon-button` (ombres à 20-60 % d'opacité). Jamais en aplat.
+- **Sable** (#D4B896) : fonds de sections secondaires, séparateurs, éléments décoratifs. Jamais en couleur de texte (contraste de 1,7:1 sur l'ivoire).
 
 ### Neutral
-- **Nuit** (#020617) : fond de page.
-- **Nuit relevée** (#0F172A, `slate-900`) : panneaux de tableau, blocs pleins.
-- **Nuit haute** (#1E293B, `slate-800`) : fond des champs de saisie.
-- **Blanc** et ses paliers : 100 % (titres, valeurs clés), 80 % (texte courant), 70 % (paragraphes d'introduction, items de menu), 60 % (texte secondaire).
-- **Verre** (blanc 5 %) et **filet de verre** (blanc 10 %) : surfaces et bordures des panneaux.
-- **Ardoise atténuée** (#64748B, `slate-500`) : placeholders, états vides.
+- **Ivoire** (#F5F0EB) : fond de page ; texte clair sur les blocs cacao et terracotta.
+- **Blanc rosé** (#FDF7F3) et **Blanc** (#FFFFFF) : cartes produits, options du quiz.
+- **Cacao** (#8B5E3C) : texte principal (4,9:1 sur l'ivoire), pied de page, bouton foncé.
+- **Cacao profond** (#5A4035) : texte appuyé.
+- Ivoire translucide (80 %, 60 %, 20 %) : textes et filets sur fond cacao.
 
-### Système
-- **Succès** (#22C55E) et **Erreur** (#EF4444), avec leur lueur à 40 % (`shadow-[0_0_30px_…]`).
+**The Warm Only Rule.** Pas de noir, pas de bleu, pas de néon. Toute couleur vient de cette palette.
 
-**The Blue Is A Fill Rule.** Le bleu de France sur le fond nuit n'atteint que 1,6:1 de contraste : il est illisible en texte. Il s'emploie en aplat (boutons, badges, anneaux) avec du texte blanc dessus (12,5:1). Pour un mot à mettre en avant sur fond sombre, utiliser le blanc plein ou la lueur cyan.
-
-**The Neon Is Light Rule.** Le cyan n'existe qu'en halo (text-shadow, box-shadow), jamais en fond ni en bordure pleine.
+**The Readable Button Rule.** L'ivoire sur terracotta n'atteint que 3,2:1, assez pour un gros texte mais pas pour un texte de 16 px. Sur un bouton terracotta, mettre le libellé en 1,2 rem gras ou plus ; pour un libellé plus petit, utiliser le bouton cacao (4,9:1).
 
 ## Typography
-**Display :** Bebas Neue (Google Fonts), fallback cursive. Condensée, toujours en italique et en majuscules, très serrée (`tracking-tighter`).
-**Corps :** Inter 400 à 700 (Google Fonts), fallback ui-sans-serif / system-ui. Lissage antialiasé.
+**Titres :** Playfair Display (400, 600, 700, Google Fonts), fallback Georgia. Serif élégant, beauté et premium.
+**Texte :** Inter, fallback ui-sans-serif, system-ui.
 
 ### Hierarchy
-- **Display** (Bebas Neue 900, 3,75 rem → 4,5 rem dès `md`, italique, majuscules, interlettrage -0,05em) : titre de page.
-- **Headline** (Bebas Neue 900, 1,5 à 1,875 rem, italique, majuscules) : titres de sections.
-- **Lead** (Inter 400, 1,25 rem, interligne 1,625, blanc 70 %, largeur max 42 rem) : chapô sous le titre.
-- **Body** (Inter 400-500, 1 rem, blanc 80 %) : texte courant.
-- **Label** (Inter 700, 0,875 rem, majuscules, `tracking-wider`) : en-têtes de tableaux, étiquettes.
-- **Button** (Inter 900, majuscules, `tracking-widest`) : libellés de boutons.
+- **Display** (Playfair 700, clamp(2.2rem, 7vw, 4.5rem)) : titre principal de l'accueil.
+- **Headline** (Playfair 700, clamp(1.4rem, 4vw, 2.8rem)) : titres de sections.
+- **Title** (Playfair 700, 1,2 à 1,6 rem) : titres de cartes, logo, étapes.
+- **Body** (Inter 400, 1 rem) : texte courant.
+- **Small** (Inter 400, 0,8 à 0,9 rem) : métadonnées, liens du pied de page.
+- **Button** (Inter 600, 1 à 1,05 rem, +0,02em) : libellés de boutons.
+- **Badge** (Inter 700, 0,65 à 0,7 rem) : étiquettes « Best-seller », compteur du panier.
 
 ## Layout
-- Pages en colonne centrée : `max-w-4xl` pour les pages de contenu, `max-w-3xl` pour les pages légales.
-- Marge haute de 128 à 160 px (`pt-32` à `pt-40`) pour laisser la place à la barre de navigation fixe ; marge basse de 96 px.
-- Marges latérales de 24 px (`px-6`).
-- Sections espacées de 64 px (`mb-16`).
-- Cellules de tableau : 16 × 24 px (`py-4 px-6`).
+- Conteneurs centrés : 1200 px (pages), 1100 px (sections), 900 px (texte), 560-600 px (quiz, formulaires).
+- Marges latérales de 16 px sur mobile.
+- Sections espacées de 64 à 80 px verticalement.
+- Mobile d'abord : les tailles de titres passent par `clamp()`.
 
 ## Elevation & Depth
-La profondeur vient de la **lumière**, pas des ombres portées.
-
-**Shadow Vocabulary :**
-- `.glow-text` : `0 0 10px rgba(0,242,255,0.5), 0 0 20px rgba(0,242,255,0.3)` — titres héroïques (ex. 404).
-- `.glow-border` : `0 0 15px rgba(0,242,255,0.2)` — cartes mises en avant.
-- `.neon-button` : `0 0 10px rgba(0,242,255,0.3)`, puis `0 0 20px rgba(0,242,255,0.6)` au survol, transition 300 ms `cubic-bezier(0.4,0,0.2,1)`.
-- Lueurs d'état : `0 0 30px rgba(34,197,94,0.4)` (succès), `0 0 30px rgba(239,68,68,0.4)` (erreur).
-- Panneaux pleins : `shadow-2xl` Tailwind.
-
-Les panneaux se superposent par **tonalité** : nuit → verre (blanc 5 %) → survol (blanc 10 %).
+Relief discret : la hiérarchie passe par les fonds (ivoire → blanc → cacao), pas par les ombres. Pas de halo, pas de lueur.
 
 ## Shapes
-- Panneaux et tableaux : 24 px (`rounded-3xl`), `overflow-hidden`.
-- Cartes secondaires : 16 px (`rounded-2xl`).
-- Items de menu : 12 px (`rounded-xl`).
-- Champs : 8 px (`rounded-lg`).
-- Boutons et badges : pilule (`rounded-full`).
-- Bordures fines d'1 px en blanc 10 % (blanc 5 % pour les séparateurs internes).
+- 8 px : boutons, champs.
+- 12 px : cartes produits, options du quiz.
+- 16 px : grands blocs.
+- 4 px : petites étiquettes.
+- Pilule (99 px) : badges, compteur du panier.
+- Cercle : pastilles numérotées des étapes, avatars.
 
 ## Components
 
 ### Bouton principal
-Pilule bleu de France, texte blanc en Inter 900, majuscules, `tracking-widest`, padding 16 × 40 px. Survol : bleu #1D4ED8. Transition sur toutes les propriétés.
+Aplat terracotta, texte ivoire en Inter 600, rayon 8 px, padding 14 × 32 px (16 × 40 px pour l'appel principal de l'accueil).
 
-### Bouton contour
-Même gabarit, fond transparent, bordure blanc 20 %. Survol : fond blanc 10 %.
+### Bouton foncé
+Même gabarit en cacao, texte ivoire.
 
-### Champ de saisie
-Fond nuit haute (#1E293B), bordure blanc 10 %, rayon 8 px, padding 12 × 16 px, texte blanc, placeholder ardoise. Focus : pas d'outline, anneau de 2 px bleu de France.
+### Carte produit
+Fond blanc, rayon 12 px, emplacement photo en haut, nom en Playfair, prix en terracotta, badge pilule éventuel.
 
-### Panneau tableau
-Conteneur nuit relevée, bordure blanc 10 %, rayon 24 px, `shadow-2xl`. En-tête sur fond verre (blanc 5 %), libellés en majuscules gras. Lignes séparées par un filet blanc 5 %, survol en blanc 5 %.
+### Quiz « Trouve ton extension »
+Une question à la fois, options en cartes blanches (rayon 12 px, padding 14 × 20 px) ; option choisie en graisse 600 sur voile terracotta.
 
-### Item de menu (`UserMenu`)
-Ligne pleine largeur, icône Lucide + libellé 14 px, blanc 70 % → blanc au survol, fond blanc 5 % au survol, rayon 12 px, padding 8 × 12 px.
-
-### Icônes
-Lucide React, 24 à 32 px, colorées en bleu de France ou en blanc selon le contexte.
+### Pied de page
+Bloc cacao, texte ivoire à 80 %, liens en 0,875 rem.
 
 ## Do's and Don'ts
 
 ### Do:
-- **Do** garder le fond nuit (#020617) sur toutes les pages.
-- **Do** composer les titres en Bebas Neue, italique, majuscules, serrés.
-- **Do** hiérarchiser le texte par opacité du blanc (100 / 80 / 70 / 60 %).
-- **Do** construire les panneaux en verre : blanc 5 %, bordure blanc 10 %, rayon 24 px.
-- **Do** déclarer les couleurs de marque dans un bloc `@theme` de `src/index.css` avant de les utiliser en classes : `text-france-blue`, `bg-france-blue` et `text-france-red` sont utilisées dans le code mais ne sont définies nulle part, elles ne produisent donc aucun style.
+- **Do** suivre la maquette de référence validée par Bruno.
+- **Do** garder le fond ivoire et le texte cacao.
+- **Do** composer les titres en Playfair Display.
+- **Do** laisser des emplacements photo vides (avec un libellé) tant que Bruno n'a pas fourni les vraies photos.
+- **Do** passer `src/index.css` à la nouvelle palette : sur la branche en attente, il impose encore un fond #020617 et du texte blanc au `body`.
 
 ### Don't:
-- **Don't** écrire du texte en bleu de France sur fond sombre (contraste 1,6:1).
-- **Don't** utiliser le cyan néon en aplat ou en couleur de texte plein.
-- **Don't** introduire de fond clair ou de section blanche.
-- **Don't** utiliser d'ombres portées noires classiques pour créer du relief : la profondeur passe par la lumière et la transparence.
-- **Don't** composer les titres en Inter ni en casse normale.
+- **Don't** reprendre quoi que ce soit de l'ancien univers : fond nuit, néon cyan, bleu de France, Bebas Neue, mascottes, foot.
+- **Don't** utiliser le sable comme couleur de texte.
+- **Don't** mettre un libellé de moins de 1,2 rem en ivoire sur terracotta.
+- **Don't** inventer de photos, d'avis clients ou de chiffres : emplacements et `[À COMPLÉTER]`.
+- **Don't** multiplier les animations : la retenue fait partie du style.
