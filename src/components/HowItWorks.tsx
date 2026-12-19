@@ -55,7 +55,7 @@ export const HowItWorks = ({ t }: HowItWorksProps) => {
       <div style={{ maxWidth: '1100px', margin: '0 auto' }}>
         <h2
           style={{
-            fontFamily: "'Playfair Display', serif",
+            fontFamily: 'var(--serif)',
             fontSize: 'clamp(1.6rem, 4vw, 2.4rem)',
             color: '#8B5E3C',
             textAlign: 'center',
@@ -130,7 +130,7 @@ export const HowItWorks = ({ t }: HowItWorksProps) => {
               </div>
               <h3
                 style={{
-                  fontFamily: "'Playfair Display', serif",
+                  fontFamily: 'var(--serif)',
                   fontSize: '1.2rem',
                   color: '#8B5E3C',
                   marginBottom: '8px',

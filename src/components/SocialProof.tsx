@@ -57,7 +57,7 @@ export const SocialProof = () => {
       <div style={{ maxWidth: '1100px', margin: '0 auto' }}>
         <h2
           style={{
-            fontFamily: "'Playfair Display', serif",
+            fontFamily: 'var(--serif)',
             fontSize: 'clamp(1.4rem, 3vw, 2rem)',
             color: '#8B5E3C',
             textAlign: 'center',

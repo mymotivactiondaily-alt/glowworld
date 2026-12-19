@@ -31,9 +31,9 @@ export const Footer = ({ t }: FooterProps) => {
         <div>
           <div
             style={{
-              fontFamily: "'Playfair Display', serif",
+              fontFamily: 'var(--serif)',
               fontSize: '1.3rem',
-              fontWeight: 700,
+              fontWeight: 400,
               color: '#D4B896',
               marginBottom: '12px',
             }}

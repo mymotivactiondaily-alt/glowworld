@@ -132,6 +132,33 @@ export interface Translation {
   footer_legal: string;
   footer_shipping_page: string;
   footer_copyright: string;
+  promo_ship: string;
+  promo_welcome: string;
+  promo_code: string;
+  promo_copy: string;
+  promo_copied: string;
+  promo_copy_fail: string;
+  promo_copy_aria: string;
+  nav_clips: string;
+  nav_keratin: string;
+  nav_tape: string;
+  nav_halo: string;
+  nav_ponytails: string;
+  nav_quiz: string;
+  nav_advice: string;
+  nav_account: string;
+  menu_open_aria: string;
+  menu_close_aria: string;
+  search_aria: string;
+  cart_aria_one: string;
+  cart_aria_other: string;
+  pledge_title: string;
+  pledge_ship_title: string;
+  pledge_ship_desc: string;
+  pledge_refund_title: string;
+  pledge_refund_desc: string;
+  pledge_service_title: string;
+  pledge_service_desc: string;
 }
 
 export interface Order {

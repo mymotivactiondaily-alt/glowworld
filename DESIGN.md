@@ -6,22 +6,24 @@ colors:
   blush-white: "#FDF7F3"
   white: "#FFFFFF"
   terracotta: "#C4714A"
+  terracotta-ink: "#9C4F2B"
   sand: "#D4B896"
   cocoa: "#8B5E3C"
   cocoa-deep: "#5A4035"
+  line: "#D9C6AD"
 typography:
   display:
-    fontFamily: "Playfair Display, Georgia, serif"
+    fontFamily: "DM Serif Display, Georgia, serif"
     fontSize: "clamp(2.2rem, 7vw, 4.5rem)"
-    fontWeight: 700
+    fontWeight: 400
   headline:
-    fontFamily: "Playfair Display, Georgia, serif"
+    fontFamily: "DM Serif Display, Georgia, serif"
     fontSize: "clamp(1.4rem, 4vw, 2.8rem)"
-    fontWeight: 700
+    fontWeight: 400
   title:
-    fontFamily: "Playfair Display, Georgia, serif"
+    fontFamily: "DM Serif Display, Georgia, serif"
     fontSize: "1.3rem"
-    fontWeight: 700
+    fontWeight: 400
   body:
     fontFamily: "Inter, ui-sans-serif, system-ui, sans-serif"
     fontSize: "1rem"
@@ -59,6 +61,11 @@ components:
     typography: "{typography.button}"
     rounded: "{rounded.sm}"
     padding: "14px 32px"
+  promo-banner:
+    backgroundColor: "{colors.cocoa}"
+    textColor: "{colors.ivory}"
+    typography: "{typography.body}"
+    padding: "8px 16px"
   button-dark:
     backgroundColor: "{colors.cocoa}"
     textColor: "{colors.ivory}"
@@ -89,9 +96,9 @@ components:
 
 # Design System: Glowworld Hair
 
-> **Direction validée par Bruno le 15/12/2026** (voir `etat/glowworld.md` dans le dépôt `qg`) : palette ivoire et terracotta, titres en Playfair Display, ambiance beauté chaleureuse, fin du sombre-néon. Maquette de référence : https://claude.ai/artifact/88phJ1zYyEKjwfz1ByQYZb
+> **Direction validée par Bruno le 15/12/2026** (voir `etat/glowworld.md` dans le dépôt `qg`) : palette ivoire et terracotta, titres en DM Serif Display, ambiance beauté chaleureuse, fin du sombre-néon. Maquette de référence : https://claude.ai/artifact/88phJ1zYyEKjwfz1ByQYZb
 >
-> Valeurs relevées dans le code de la branche `claude/lucid-noether-1bjcia` (Navbar, accueil, quiz, catalogue, pied de page), en attente de fusion sur `main`. Tant que cette branche n'est pas fusionnée, `main` contient encore l'ancien univers sombre (bracelets LED) : **ne pas s'en inspirer**.
+> Mise à jour : maquette d'accueil v3 (https://claude.ai/artifact/TYtmXUvV7TnBbmmYd59bxX), polices DM Serif Display + Inter, jetons dans `src/index.css`.
 
 ## Overview
 **Creative North Star : « L'Atelier Ivoire »**
@@ -103,7 +110,7 @@ Les photos produits porteront l'émotion. Tant que Bruno ne les a pas fournies, 
 **Key Characteristics:**
 - Fond ivoire (#F5F0EB), jamais de fond sombre en pleine page.
 - Terracotta (#C4714A) pour l'action, cacao (#8B5E3C) pour le texte et les blocs foncés.
-- Titres en Playfair Display, texte en Inter.
+- Titres en DM Serif Display (poids 400 uniquement, jamais de gras forcé), texte en Inter.
 - Coins doucement arrondis (8 à 16 px), pilules pour les badges.
 - Mise en avant du quiz « Trouve ton extension » et du halo à 39,99 €.
 
@@ -120,7 +127,10 @@ Une palette chaude de salon : ivoire, terracotta, sable et cacao.
 - **Ivoire** (#F5F0EB) : fond de page ; texte clair sur les blocs cacao et terracotta.
 - **Blanc rosé** (#FDF7F3) et **Blanc** (#FFFFFF) : cartes produits, options du quiz.
 - **Cacao** (#8B5E3C) : texte principal (4,9:1 sur l'ivoire), pied de page, bouton foncé.
-- **Cacao profond** (#5A4035) : texte appuyé.
+- **Cacao profond** (#5A4035) : texte de la page (couleur du `body`) et des titres.
+- **Terracotta foncé** (#9C4F2B) : boutons principaux et prix quand le texte est petit (meilleur contraste que le terracotta).
+- **Ligne** (#D9C6AD) : filets et séparateurs sur ivoire.
+- Les jetons sont définis dans `src/index.css` (`--ivory`, `--blush`, `--sand`, `--terracotta`, `--terra-ink`, `--cacao`, `--cacao-deep`, `--line`, `--serif`, `--sans`).
 - Ivoire translucide (80 %, 60 %, 20 %) : textes et filets sur fond cacao.
 
 **The Warm Only Rule.** Pas de noir, pas de bleu, pas de néon. Toute couleur vient de cette palette.
@@ -128,13 +138,13 @@ Une palette chaude de salon : ivoire, terracotta, sable et cacao.
 **The Readable Button Rule.** L'ivoire sur terracotta n'atteint que 3,2:1, assez pour un gros texte mais pas pour un texte de 16 px. Sur un bouton terracotta, mettre le libellé en 1,2 rem gras ou plus ; pour un libellé plus petit, utiliser le bouton cacao (4,9:1).
 
 ## Typography
-**Titres :** Playfair Display (400, 600, 700, Google Fonts), fallback Georgia. Serif élégant, beauté et premium.
-**Texte :** Inter, fallback ui-sans-serif, system-ui.
+**Titres :** DM Serif Display (400 et italique, Google Fonts, `display=swap`), fallback Georgia. Un seul poids : `font-weight: 400` et `font-synthesis: none` sur tous les titres serif.
+**Texte :** Inter (400, 600), fallback ui-sans-serif, system-ui.
 
 ### Hierarchy
-- **Display** (Playfair 700, clamp(2.2rem, 7vw, 4.5rem)) : titre principal de l'accueil.
-- **Headline** (Playfair 700, clamp(1.4rem, 4vw, 2.8rem)) : titres de sections.
-- **Title** (Playfair 700, 1,2 à 1,6 rem) : titres de cartes, logo, étapes.
+- **Display** (DM Serif 400, clamp(2.2rem, 7vw, 4.5rem)) : titre principal de l'accueil.
+- **Headline** (DM Serif 400, clamp(1.4rem, 4vw, 2.8rem)) : titres de sections.
+- **Title** (DM Serif 400, 1,2 à 1,6 rem) : titres de cartes, logo, étapes.
 - **Body** (Inter 400, 1 rem) : texte courant.
 - **Small** (Inter 400, 0,8 à 0,9 rem) : métadonnées, liens du pied de page.
 - **Button** (Inter 600, 1 à 1,05 rem, +0,02em) : libellés de boutons.
@@ -147,7 +157,7 @@ Une palette chaude de salon : ivoire, terracotta, sable et cacao.
 - Mobile d'abord : les tailles de titres passent par `clamp()`.
 
 ## Elevation & Depth
-Relief discret : la hiérarchie passe par les fonds (ivoire → blanc → cacao), pas par les ombres. Pas de halo, pas de lueur.
+Relief discret : la hiérarchie passe par les fonds (ivoire → blanc → cacao), pas par les ombres. **Glow A, lueur douce limitée au halo** : un dégradé radial terracotta (38 % → 0 %) derrière la photo du halo, nulle part ailleurs.
 
 ## Shapes
 - 8 px : boutons, champs.
@@ -166,10 +176,19 @@ Aplat terracotta, texte ivoire en Inter 600, rayon 8 px, padding 14 × 32 px (16
 Même gabarit en cacao, texte ivoire.
 
 ### Carte produit
-Fond blanc, rayon 12 px, emplacement photo en haut, nom en Playfair, prix en terracotta, badge pilule éventuel.
+Fond blanc, rayon 12 px, emplacement photo en haut, nom en DM Serif Display, prix en terracotta, badge pilule éventuel.
 
 ### Quiz « Trouve ton extension »
 Une question à la fois, options en cartes blanches (rayon 12 px, padding 14 × 20 px) ; option choisie en graisse 600 sur voile terracotta.
+
+### Bandeau d'offres (`UrgencyBanner`)
+Bloc cacao (#8B5E3C), texte ivoire en 1 rem minimum (ivoire sur cacao : 4,9:1), tout en haut du site. Ligne 1 : livraison offerte. Ligne 2 : offre de bienvenue et bouton « copier le code » (bordure en tirets, zone tactile de 44 px minimum, repli « Copiez-le à la main » si le presse-papiers est refusé).
+
+### Offres : constante unique
+Les montants vivent seulement dans `src/config/offers.ts` (`OFFER` : seuil de livraison offerte, jours de remboursement, pourcentage et code de bienvenue), **provisoires, à confirmer par Bruno**. Les textes (`src/i18n/translations.ts`) utilisent `{amount}`, `{days}`, `{percent}`, `{code}`, `{count}`, remplacés par le code avec une espace insécable (« 35 € », « -10 % », « 30 jours »; en anglais « €35 »). Ne jamais écrire un montant en dur ailleurs.
+
+### Menu mobile (burger)
+Bouton de 44 px (`aria-expanded`, `aria-controls`, libellé qui passe de « Ouvrir » à « Fermer le menu »). Menu pleine largeur sous la barre, fond blanc rosé, liens de 52 px minimum en DM Serif Display 1,5 rem. Se ferme au clic sur un lien, à Échap et au changement de page.
 
 ### Pied de page
 Bloc cacao, texte ivoire à 80 %, liens en 0,875 rem.
@@ -179,12 +198,12 @@ Bloc cacao, texte ivoire à 80 %, liens en 0,875 rem.
 ### Do:
 - **Do** suivre la maquette de référence validée par Bruno.
 - **Do** garder le fond ivoire et le texte cacao.
-- **Do** composer les titres en Playfair Display.
+- **Do** composer les titres en DM Serif Display, poids 400.
 - **Do** laisser des emplacements photo vides (avec un libellé) tant que Bruno n'a pas fourni les vraies photos.
-- **Do** passer `src/index.css` à la nouvelle palette : sur la branche en attente, il impose encore un fond #020617 et du texte blanc au `body`.
+- **Do** passer par les jetons de `src/index.css` plutôt que de recopier les codes couleur.
 
 ### Don't:
-- **Don't** reprendre quoi que ce soit de l'ancien univers : fond nuit, néon cyan, bleu de France, Bebas Neue, mascottes, foot.
+- **Don't** reprendre quoi que ce soit de l'ancien univers : fond nuit, néon cyan, bleu de France, Bebas Neue, Playfair Display, mascottes, foot.
 - **Don't** utiliser le sable comme couleur de texte.
 - **Don't** mettre un libellé de moins de 1,2 rem en ivoire sur terracotta.
 - **Don't** inventer de photos, d'avis clients ou de chiffres : emplacements et `[À COMPLÉTER]`.

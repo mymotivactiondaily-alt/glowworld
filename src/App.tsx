@@ -69,7 +69,7 @@ function AppContent() {
   return (
     <div className="min-h-screen flex flex-col">
       <ScrollToTop />
-      <UrgencyBanner />
+      <UrgencyBanner lang={lang} t={t} />
       <Navbar cartCount={cartCount} onOpenCart={() => setIsCartOpen(true)} lang={lang} setLang={setLang} t={t} />
       {!location.pathname.startsWith('/fan') && <SocialProof />}
 

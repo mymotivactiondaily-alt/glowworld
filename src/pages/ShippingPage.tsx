@@ -28,7 +28,7 @@ export const ShippingPage = ({ t }: ShippingPageProps) => {
 
       <div className="max-w-4xl mx-auto">
         <header className="mb-16 text-center">
-          <h1 className="text-6xl md:text-7xl font-black uppercase tracking-tighter mb-6 italic" style={{ fontFamily: "'Bebas Neue', cursive" }}>
+          <h1 className="text-6xl md:text-7xl font-black uppercase tracking-tighter mb-6 italic" style={{ fontFamily: 'var(--serif)' }}>
             Livraison & <span className="text-[#002395]">Expédition</span>
           </h1>
           <p className="text-xl text-white/70 max-w-2xl mx-auto leading-relaxed">
@@ -40,7 +40,7 @@ export const ShippingPage = ({ t }: ShippingPageProps) => {
         <section className="mb-16">
           <div className="flex items-center gap-3 mb-8">
             <Truck className="w-8 h-8 text-[#002395]" />
-            <h2 className="text-3xl font-black uppercase tracking-tight italic" style={{ fontFamily: "'Bebas Neue', cursive" }}>
+            <h2 className="text-3xl font-black uppercase tracking-tight italic" style={{ fontFamily: 'var(--serif)' }}>
               Délais de livraison par pays
             </h2>
           </div>
@@ -77,7 +77,7 @@ export const ShippingPage = ({ t }: ShippingPageProps) => {
           <section className="bg-slate-900 p-8 rounded-3xl border border-white/10">
             <div className="flex items-center gap-3 mb-6">
               <Info className="w-6 h-6 text-[#002395]" />
-              <h2 className="text-2xl font-black uppercase italic" style={{ fontFamily: "'Bebas Neue', cursive" }}>
+              <h2 className="text-2xl font-black uppercase italic" style={{ fontFamily: 'var(--serif)' }}>
                 Informations importantes
               </h2>
             </div>
@@ -108,7 +108,7 @@ export const ShippingPage = ({ t }: ShippingPageProps) => {
             </div>
             <div className="flex items-center gap-3 mb-6">
               <Truck className="w-6 h-6 text-[#002395]" />
-              <h2 className="text-2xl font-black uppercase italic text-[#002395]" style={{ fontFamily: "'Bebas Neue', cursive" }}>
+              <h2 className="text-2xl font-black uppercase italic text-[#002395]" style={{ fontFamily: 'var(--serif)' }}>
                 {t._lang === 'fr' ? 'Garantie Livraison' : t._lang === 'en' ? 'Delivery Guarantee' : 'Garantía de Entrega'}
               </h2>
             </div>
@@ -135,7 +135,7 @@ export const ShippingPage = ({ t }: ShippingPageProps) => {
           <section className="bg-slate-900/50 p-8 rounded-3xl border border-white/5">
             <div className="flex items-center gap-3 mb-4">
               <MapPin className="w-6 h-6 text-[#002395]" />
-              <h3 className="text-xl font-black uppercase italic" style={{ fontFamily: "'Bebas Neue', cursive" }}>
+              <h3 className="text-xl font-black uppercase italic" style={{ fontFamily: 'var(--serif)' }}>
                 Suivi de commande
               </h3>
             </div>
@@ -147,7 +147,7 @@ export const ShippingPage = ({ t }: ShippingPageProps) => {
           <section className="bg-slate-900/50 p-8 rounded-3xl border border-white/5">
             <div className="flex items-center gap-3 mb-4">
               <Mail className="w-6 h-6 text-[#002395]" />
-              <h3 className="text-xl font-black uppercase italic" style={{ fontFamily: "'Bebas Neue', cursive" }}>
+              <h3 className="text-xl font-black uppercase italic" style={{ fontFamily: 'var(--serif)' }}>
                 Contact
               </h3>
             </div>
