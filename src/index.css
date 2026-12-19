@@ -64,3 +64,18 @@
 .promo-banner :focus-visible {
   outline-color: #F5F0EB;
 }
+
+.promo-inner {
+  display: grid;
+  gap: 2px;
+}
+@media (min-width: 768px) {
+  .promo-inner {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px 32px;
+    padding-top: 4px !important;
+    padding-bottom: 4px !important;
+  }
+}

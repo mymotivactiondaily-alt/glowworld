@@ -33,12 +33,11 @@ export const UrgencyBanner = ({ lang, t }: UrgencyBannerProps) => {
   return (
     <div className="promo-banner" style={{ backgroundColor: '#8B5E3C', color: '#F5F0EB' }}>
       <div
+        className="promo-inner"
         style={{
           maxWidth: '1200px',
           margin: '0 auto',
           padding: '8px 16px',
-          display: 'grid',
-          gap: '2px',
           fontSize: '1rem',
           lineHeight: 1.35,
         }}
