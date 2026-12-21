@@ -74,7 +74,7 @@ function AppContent() {
 
       <main className="flex-1">
         <Routes>
-          <Route path="/" element={<><HomePage onAddToCart={addToCart} t={t} /><HowItWorks t={t} /><SocialProof /></>} />
+          <Route path="/" element={<><HomePage t={t} lang={lang} /><HowItWorks t={t} /><SocialProof /></>} />
           <Route path="/catalog" element={<CatalogPage onAddToCart={addToCart} t={t} />} />
           <Route path="/product/:id" element={<ProductPage onAddToCart={addToCart} t={t} />} />
           <Route path="/blog" element={<BlogPage t={t} />} />

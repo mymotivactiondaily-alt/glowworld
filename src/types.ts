@@ -48,6 +48,8 @@ export interface Translation {
   hero_desc_prefix: string;
   hero_desc_highlight: string;
   hero_cta: string;
+  hero_types_link: string;
+  hero_photo_label: string;
   hero_demo: string;
   how_title: string;
   how_step1_t: string;
@@ -159,6 +161,7 @@ export interface Translation {
   pledge_refund_desc: string;
   pledge_service_title: string;
   pledge_service_desc: string;
+  pledge_provisional: string;
 }
 
 export interface Order {

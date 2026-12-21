@@ -1,198 +1,101 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import type { Product, Translation } from '../types';
+import { fillOffer } from '../config/offers';
+import type { Lang, Translation } from '../types';
 
 interface HomePageProps {
-  onAddToCart: (p: Product) => void;
   t: Translation;
+  lang: Lang;
 }
 
-export const HomePage = ({ t }: HomePageProps) => {
+const Icon = ({ children }: { children: React.ReactNode }) => (
+  <svg
+    width="32"
+    height="32"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="1.6"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
+  >
+    {children}
+  </svg>
+);
+
+export const HomePage = ({ t, lang }: HomePageProps) => {
+  const fill = (text: string) => fillOffer(text, lang);
+  const pledges = [
+    {
+      title: t.pledge_ship_title,
+      desc: t.pledge_ship_desc,
+      icon: (
+        <>
+          <path d="M3 7h11v9H3zM14 10h4l3 3v3h-7" />
+          <circle cx="7.5" cy="17.5" r="1.8" />
+          <circle cx="17" cy="17.5" r="1.8" />
+        </>
+      ),
+    },
+    {
+      title: t.pledge_refund_title,
+      desc: t.pledge_refund_desc,
+      icon: (
+        <>
+          <path d="M4 12a8 8 0 1 0 2.5-5.8M4 4v4h4" />
+          <path d="M9.5 12.5l2 2 3.5-4" />
+        </>
+      ),
+    },
+    {
+      title: t.pledge_service_title,
+      desc: t.pledge_service_desc,
+      icon: (
+        <>
+          <path d="M5 13v-1a7 7 0 0 1 14 0v1" />
+          <rect x="3.5" y="13" width="4" height="6" rx="1.5" />
+          <rect x="16.5" y="13" width="4" height="6" rx="1.5" />
+          <path d="M19 19c0 1.5-1.5 2-4 2" />
+        </>
+      ),
+    },
+  ];
+
   return (
-    <div>
-      {/* Hero section */}
-      <section
-        style={{
-          backgroundColor: '#F5F0EB',
-          padding: '64px 16px 80px',
-          textAlign: 'center',
-        }}
-      >
-        <div style={{ maxWidth: '900px', margin: '0 auto' }}>
-          {/* Badge */}
-          <span
-            style={{
-              display: 'inline-block',
-              backgroundColor: '#D4B896',
-              color: '#8B5E3C',
-              fontSize: '0.8rem',
-              fontWeight: 600,
-              padding: '6px 16px',
-              borderRadius: '99px',
-              marginBottom: '24px',
-              letterSpacing: '0.03em',
-            }}
-          >
-            {t.hero_badge}
-          </span>
-
-          {/* Main title */}
-          <h1
-            style={{
-              fontFamily: 'var(--serif)',
-              fontSize: 'clamp(2.2rem, 7vw, 4.5rem)',
-              color: '#8B5E3C',
-              lineHeight: 1.1,
-              marginBottom: '8px',
-              fontWeight: 400,
-            }}
-          >
-            {t.hero_title}
+    <div className="home">
+      <section className="home-hero">
+        <div>
+          <h1>
+            {fill(t.hero_title)} <em>{fill(t.hero_subtitle)}</em>
           </h1>
-          <div
-            style={{
-              fontFamily: 'var(--serif)',
-              fontSize: 'clamp(1.4rem, 4vw, 2.8rem)',
-              color: '#C4714A',
-              marginBottom: '24px',
-              fontStyle: 'italic',
-            }}
-          >
-            {t.hero_subtitle}
+          <p className="home-lead">{fill(t.hero_desc)}</p>
+          <div className="home-actions">
+            <Link to="/quiz" className="home-cta">
+              {fill(t.hero_cta)} <span aria-hidden="true">&rarr;</span>
+            </Link>
+            <Link to="/catalog" className="home-link">
+              {fill(t.hero_types_link)}
+            </Link>
           </div>
-
-          {/* Trust badges */}
-          <div
-            style={{
-              display: 'flex',
-              justifyContent: 'center',
-              gap: '20px',
-              flexWrap: 'wrap',
-              marginBottom: '40px',
-            }}
-          >
-            {[t.hero_trust_1, t.hero_trust_2, t.hero_trust_3].map((badge, i) => (
-              <span
-                key={i}
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '6px',
-                  color: '#8B5E3C',
-                  fontSize: '0.875rem',
-                  fontWeight: 500,
-                }}
-              >
-                <svg width="16" height="16" fill="#C4714A" viewBox="0 0 24 24">
-                  <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
-                </svg>
-                {badge}
-              </span>
-            ))}
-          </div>
-
-          {/* Featured product block (Halo) */}
-          <div
-            style={{
-              display: 'flex',
-              gap: '32px',
-              alignItems: 'center',
-              backgroundColor: '#fff',
-              borderRadius: '16px',
-              border: '1px solid #D4B896',
-              padding: '24px',
-              maxWidth: '600px',
-              margin: '0 auto 40px',
-              textAlign: 'left',
-            }}
-          >
-            {/* Photo placeholder */}
-            <div
-              style={{
-                width: '120px',
-                height: '120px',
-                minWidth: '120px',
-                backgroundColor: '#D4B896',
-                borderRadius: '12px',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                fontSize: '0.7rem',
-                color: '#8B5E3C',
-                fontWeight: 600,
-                textAlign: 'center',
-                padding: '8px',
-              }}
-            >
-              [PHOTO PRODUIT]
-            </div>
-            <div style={{ flex: 1 }}>
-              <span
-                style={{
-                  display: 'inline-block',
-                  backgroundColor: '#C4714A',
-                  color: '#F5F0EB',
-                  fontSize: '0.7rem',
-                  fontWeight: 700,
-                  padding: '3px 8px',
-                  borderRadius: '4px',
-                  marginBottom: '8px',
-                  textTransform: 'uppercase',
-                  letterSpacing: '0.05em',
-                }}
-              >
-                {t.hero_product_badge}
-              </span>
-              <div
-                style={{
-                  fontFamily: 'var(--serif)',
-                  fontSize: '1.1rem',
-                  fontWeight: 400,
-                  color: '#8B5E3C',
-                  marginBottom: '4px',
-                }}
-              >
-                {t.hero_product_highlight}
-              </div>
-              <div
-                style={{
-                  fontSize: '1.4rem',
-                  fontWeight: 700,
-                  color: '#C4714A',
-                }}
-              >
-                {t.hero_product_price}
-              </div>
-            </div>
-          </div>
-
-          {/* CTA */}
-          <Link
-            to="/catalog"
-            style={{
-              display: 'inline-block',
-              backgroundColor: '#C4714A',
-              color: '#F5F0EB',
-              padding: '16px 40px',
-              borderRadius: '8px',
-              textDecoration: 'none',
-              fontWeight: 600,
-              fontSize: '1.05rem',
-              transition: 'background-color 0.2s, transform 0.2s',
-              letterSpacing: '0.02em',
-            }}
-            onMouseEnter={(e) => {
-              (e.currentTarget as HTMLElement).style.backgroundColor = '#8B5E3C';
-              (e.currentTarget as HTMLElement).style.transform = 'scale(1.02)';
-            }}
-            onMouseLeave={(e) => {
-              (e.currentTarget as HTMLElement).style.backgroundColor = '#C4714A';
-              (e.currentTarget as HTMLElement).style.transform = 'none';
-            }}
-          >
-            {t.hero_cta}
-          </Link>
         </div>
+        <div className="home-photo" role="img" aria-label={fill(t.hero_photo_label)}>
+          {fill(t.hero_photo_label)}
+        </div>
+      </section>
+
+      <section className="home-pledges" aria-labelledby="home-pledges-title">
+        <h2 id="home-pledges-title">{t.pledge_title}</h2>
+        <ul>
+          {pledges.map((p) => (
+            <li key={p.title}>
+              <Icon>{p.icon}</Icon>
+              <b>{fill(p.title)}</b>
+              <span>{fill(p.desc)}</span>
+            </li>
+          ))}
+        </ul>
+        {import.meta.env.DEV && <p className="home-provisional">{t.pledge_provisional}</p>}
       </section>
     </div>
   );
