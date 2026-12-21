@@ -9,7 +9,7 @@ export const PRODUCTS: Product[] = [
       es: 'Extensión de clip — 1 pieza',
     },
     price: 12.99,
-    image: '',
+    image: '/images/clip-1-piece.jpg',
     category: 'clips',
     description: {
       fr: 'Idéal pour combler une zone clairsemée',

@@ -105,7 +105,7 @@ components:
 
 Glowworld Hair ressemble à un salon de coiffure chaleureux, pas à une boutique tech. Fond ivoire, accents terracotta, textes brun cacao, titres en serif élégant. L'ambiance est douce, féminine et premium, tout en restant accessible : les prix vont de 12 à 45 €, avec un service client français et un quiz pour trouver son extension.
 
-Les photos produits porteront l'émotion. Tant que Bruno ne les a pas fournies, elles restent des emplacements vides. L'interface s'efface derrière elles : peu d'effets, des animations avec retenue.
+Les photos produits porteront l'émotion. En attendant celles de Bruno, des illustrations IA signalées comme telles sont permises ; sinon, l'emplacement reste vide. L'interface s'efface derrière elles : peu d'effets, des animations avec retenue.
 
 **Key Characteristics:**
 - Fond ivoire (#F5F0EB), jamais de fond sombre en pleine page.
@@ -188,7 +188,7 @@ Bloc cacao (#8B5E3C), texte ivoire en 1 rem minimum (ivoire sur cacao : 4,9:1), 
 Les montants vivent seulement dans `src/config/offers.ts` (`OFFER` : seuil de livraison offerte, jours de remboursement, pourcentage et code de bienvenue), **provisoires, à confirmer par Bruno**. Les textes (`src/i18n/translations.ts`) utilisent `{amount}`, `{days}`, `{percent}`, `{code}`, `{count}`, remplacés par le code avec une espace insécable (« 35 € », « -10 % », « 30 jours »; en anglais « €35 »). Ne jamais écrire un montant en dur ailleurs.
 
 ### Héros d'accueil (`HomePage`, classes `.home-*`)
-Colonne alignée à gauche (480 px max, marges 16 px). Titre DM Serif, seconde partie en italique `--terra-ink`. Bouton vers le quiz en `--terra-ink`, texte `--white`, rayon 2 px, 56 px min ; lien souligné vers le catalogue. Emplacement photo 4/5, décalé à droite, fond `--slot`, angles droits, sans lueur ni zoom. À partir de 900 px : texte et photo en 2 colonnes, conteneur 1100 px.
+Colonne alignée à gauche (480 px max, marges 16 px). Titre DM Serif, seconde partie en italique `--terra-ink`. Bouton vers le quiz en `--terra-ink`, texte `--white`, rayon 2 px, 56 px min ; lien souligné vers le catalogue. Photo 4/5 avec légende visible, décalée à droite sur mobile, angles droits, sans lueur ni zoom. À partir de 900 px : texte et photo en 2 colonnes, conteneur 1100 px.
 
 ### Engagements (« Nos engagements »)
 Liste sans cartes : filet haut 2 px `--cacao-deep`, séparateurs `--line`, icônes au trait `--terra-ink`. La 2e ligne est décalée de 20 px sur mobile ; 3 colonnes à partir de 900 px. La mention « montants provisoires » n'apparaît qu'en développement.
@@ -205,12 +205,13 @@ Bloc cacao, texte ivoire à 80 %, liens en 0,875 rem.
 - **Do** suivre la maquette de référence validée par Bruno.
 - **Do** garder le fond ivoire et le texte cacao.
 - **Do** composer les titres en DM Serif Display, poids 400.
-- **Do** laisser des emplacements photo vides (avec un libellé) tant que Bruno n'a pas fourni les vraies photos.
+- **Do** laisser des emplacements photo vides (avec un libellé) quand il n'y a ni vraie photo ni illustration signalée.
+- **Do** signaler chaque illustration IA par une mention visible (« Image d'illustration (IA) », traduite).
 - **Do** passer par les jetons de `src/index.css` plutôt que de recopier les codes couleur.
 
 ### Don't:
 - **Don't** reprendre quoi que ce soit de l'ancien univers : fond nuit, néon cyan, bleu de France, Bebas Neue, Playfair Display, mascottes, foot.
 - **Don't** utiliser le sable comme couleur de texte.
 - **Don't** mettre un libellé de moins de 1,2 rem en ivoire sur terracotta.
-- **Don't** inventer de photos, d'avis clients ou de chiffres : emplacements et `[À COMPLÉTER]`.
+- **Don't** inventer d'avis clients ou de chiffres, ni présenter une illustration IA comme une vraie photo : emplacements et `[À COMPLÉTER]`.
 - **Don't** multiplier les animations : la retenue fait partie du style.

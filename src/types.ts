@@ -49,7 +49,9 @@ export interface Translation {
   hero_desc_highlight: string;
   hero_cta: string;
   hero_types_link: string;
-  hero_photo_label: string;
+  hero_photo_alt: string;
+  photo_ai_note: string;
+  product_photo_alt: string;
   hero_demo: string;
   how_title: string;
   how_step1_t: string;

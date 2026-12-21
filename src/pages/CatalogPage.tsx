@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import type { Product, Translation } from '../types';
 import { PRODUCTS } from '../constants';
+import { ProductPhoto } from '../components/ProductPhoto';
 
 interface CatalogPageProps {
   onAddToCart: (p: Product) => void;
@@ -119,20 +120,24 @@ export const CatalogPage = ({ onAddToCart, t }: CatalogPageProps) => {
                 }}
               >
                 {/* Photo placeholder */}
-                <div
-                  style={{
-                    backgroundColor: '#D4B896',
-                    height: '200px',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    fontSize: '0.8rem',
-                    color: '#8B5E3C',
-                    fontWeight: 600,
-                  }}
-                >
-                  [PHOTO PRODUIT]
-                </div>
+                {product.image ? (
+                  <ProductPhoto src={product.image} t={t} />
+                ) : (
+                  <div
+                    style={{
+                      backgroundColor: '#D4B896',
+                      height: '200px',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      fontSize: '0.8rem',
+                      color: '#8B5E3C',
+                      fontWeight: 600,
+                    }}
+                  >
+                    [PHOTO PRODUIT]
+                  </div>
+                )}
 
                 <div style={{ padding: '20px', flex: 1, display: 'flex', flexDirection: 'column' }}>
                   {/* Badges */}
