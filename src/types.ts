@@ -8,7 +8,7 @@ export interface Product {
   features: string[];
   isPremium?: boolean;
   isAvailable?: boolean;
-  category?: 'clips' | 'special' | 'accessoires' | 'kits';
+  category?: 'clips' | 'special' | 'accessoires' | 'kits' | 'keratin' | 'tape';
 }
 
 export interface QuizResult {
