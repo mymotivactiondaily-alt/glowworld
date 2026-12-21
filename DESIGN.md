@@ -187,6 +187,12 @@ Bloc cacao (#8B5E3C), texte ivoire en 1 rem minimum (ivoire sur cacao : 4,9:1), 
 ### Offres : constante unique
 Les montants vivent seulement dans `src/config/offers.ts` (`OFFER` : seuil de livraison offerte, jours de remboursement, pourcentage et code de bienvenue), **provisoires, à confirmer par Bruno**. Les textes (`src/i18n/translations.ts`) utilisent `{amount}`, `{days}`, `{percent}`, `{code}`, `{count}`, remplacés par le code avec une espace insécable (« 35 € », « -10 % », « 30 jours »; en anglais « €35 »). Ne jamais écrire un montant en dur ailleurs.
 
+### Héros d'accueil (`HomePage`, classes `.home-*`)
+Colonne alignée à gauche (480 px max, marges 16 px). Titre DM Serif, seconde partie en italique `--terra-ink`. Bouton vers le quiz en `--terra-ink`, texte `--white`, rayon 2 px, 56 px min ; lien souligné vers le catalogue. Emplacement photo 4/5, décalé à droite, fond `--slot`, angles droits, sans lueur ni zoom. À partir de 900 px : texte et photo en 2 colonnes, conteneur 1100 px.
+
+### Engagements (« Nos engagements »)
+Liste sans cartes : filet haut 2 px `--cacao-deep`, séparateurs `--line`, icônes au trait `--terra-ink`. La 2e ligne est décalée de 20 px sur mobile ; 3 colonnes à partir de 900 px. La mention « montants provisoires » n'apparaît qu'en développement.
+
 ### Menu mobile (burger)
 Bouton de 44 px (`aria-expanded`, `aria-controls`, libellé qui passe de « Ouvrir » à « Fermer le menu »). Menu pleine largeur sous la barre, fond blanc rosé, liens de 52 px minimum en DM Serif Display 1,5 rem. Se ferme au clic sur un lien, à Échap et au changement de page.
 
