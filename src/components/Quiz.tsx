@@ -155,7 +155,7 @@ export const Quiz = ({ t, onAddToCart }: QuizProps) => {
       >
         <h2
           style={{
-            fontFamily: "'Playfair Display', serif",
+            fontFamily: 'var(--serif)',
             fontSize: '1.6rem',
             color: '#8B5E3C',
             marginBottom: '24px',
@@ -191,7 +191,7 @@ export const Quiz = ({ t, onAddToCart }: QuizProps) => {
           <div style={{ padding: '20px' }}>
             <h3
               style={{
-                fontFamily: "'Playfair Display', serif",
+                fontFamily: 'var(--serif)',
                 fontSize: '1.2rem',
                 color: '#8B5E3C',
                 marginBottom: '8px',
@@ -290,7 +290,7 @@ export const Quiz = ({ t, onAddToCart }: QuizProps) => {
       <div style={{ textAlign: 'center', marginBottom: '32px' }}>
         <h1
           style={{
-            fontFamily: "'Playfair Display', serif",
+            fontFamily: 'var(--serif)',
             fontSize: 'clamp(1.4rem, 4vw, 2rem)',
             color: '#8B5E3C',
             marginBottom: '8px',
@@ -338,7 +338,7 @@ export const Quiz = ({ t, onAddToCart }: QuizProps) => {
       {/* Question */}
       <h2
         style={{
-          fontFamily: "'Playfair Display', serif",
+          fontFamily: 'var(--serif)',
           fontSize: '1.3rem',
           color: '#8B5E3C',
           marginBottom: '20px',

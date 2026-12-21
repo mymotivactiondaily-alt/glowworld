@@ -69,13 +69,12 @@ function AppContent() {
   return (
     <div className="min-h-screen flex flex-col">
       <ScrollToTop />
-      <UrgencyBanner />
+      <UrgencyBanner lang={lang} t={t} />
       <Navbar cartCount={cartCount} onOpenCart={() => setIsCartOpen(true)} lang={lang} setLang={setLang} t={t} />
-      {!location.pathname.startsWith('/fan') && <SocialProof />}
 
       <main className="flex-1">
         <Routes>
-          <Route path="/" element={<><HomePage onAddToCart={addToCart} t={t} /><HowItWorks t={t} /></>} />
+          <Route path="/" element={<><HomePage onAddToCart={addToCart} t={t} /><HowItWorks t={t} /><SocialProof /></>} />
           <Route path="/catalog" element={<CatalogPage onAddToCart={addToCart} t={t} />} />
           <Route path="/product/:id" element={<ProductPage onAddToCart={addToCart} t={t} />} />
           <Route path="/blog" element={<BlogPage t={t} />} />

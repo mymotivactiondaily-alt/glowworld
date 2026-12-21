@@ -41,7 +41,7 @@ export const CatalogPage = ({ onAddToCart, t }: CatalogPageProps) => {
       <div style={{ maxWidth: '1200px', margin: '0 auto' }}>
         <h1
           style={{
-            fontFamily: "'Playfair Display', serif",
+            fontFamily: 'var(--serif)',
             fontSize: 'clamp(1.8rem, 5vw, 3rem)',
             color: '#8B5E3C',
             marginBottom: '8px',
@@ -171,11 +171,11 @@ export const CatalogPage = ({ onAddToCart, t }: CatalogPageProps) => {
 
                   <h3
                     style={{
-                      fontFamily: "'Playfair Display', serif",
+                      fontFamily: 'var(--serif)',
                       fontSize: '1.05rem',
                       color: '#8B5E3C',
                       marginBottom: '6px',
-                      fontWeight: 700,
+                      fontWeight: 400,
                     }}
                   >
                     {name}
@@ -206,9 +206,9 @@ export const CatalogPage = ({ onAddToCart, t }: CatalogPageProps) => {
                   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px' }}>
                     <span
                       style={{
-                        fontFamily: "'Playfair Display', serif",
+                        fontFamily: 'var(--serif)',
                         fontSize: '1.3rem',
-                        fontWeight: 700,
+                        fontWeight: 400,
                         color: '#C4714A',
                       }}
                     >

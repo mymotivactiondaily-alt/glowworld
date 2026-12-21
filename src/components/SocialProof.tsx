@@ -1,5 +1,7 @@
 import React from 'react';
 
+// Faux avis d'exemple : à remplacer par de vrais avis avant mise en ligne.
+// Masqués en production (pratique trompeuse sinon) : rendus seulement en développement.
 const reviews = [
   {
     name: 'Sophie M.',
@@ -46,6 +48,7 @@ const StarRating = ({ rating }: { rating: number }) => (
 );
 
 export const SocialProof = () => {
+  if (!import.meta.env.DEV) return null;
   return (
     <section
       style={{
@@ -57,7 +60,7 @@ export const SocialProof = () => {
       <div style={{ maxWidth: '1100px', margin: '0 auto' }}>
         <h2
           style={{
-            fontFamily: "'Playfair Display', serif",
+            fontFamily: 'var(--serif)',
             fontSize: 'clamp(1.4rem, 3vw, 2rem)',
             color: '#8B5E3C',
             textAlign: 'center',

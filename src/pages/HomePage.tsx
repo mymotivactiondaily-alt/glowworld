@@ -39,19 +39,19 @@ export const HomePage = ({ t }: HomePageProps) => {
           {/* Main title */}
           <h1
             style={{
-              fontFamily: "'Playfair Display', serif",
+              fontFamily: 'var(--serif)',
               fontSize: 'clamp(2.2rem, 7vw, 4.5rem)',
               color: '#8B5E3C',
               lineHeight: 1.1,
               marginBottom: '8px',
-              fontWeight: 700,
+              fontWeight: 400,
             }}
           >
             {t.hero_title}
           </h1>
           <div
             style={{
-              fontFamily: "'Playfair Display', serif",
+              fontFamily: 'var(--serif)',
               fontSize: 'clamp(1.4rem, 4vw, 2.8rem)',
               color: '#C4714A',
               marginBottom: '24px',
@@ -145,9 +145,9 @@ export const HomePage = ({ t }: HomePageProps) => {
               </span>
               <div
                 style={{
-                  fontFamily: "'Playfair Display', serif",
+                  fontFamily: 'var(--serif)',
                   fontSize: '1.1rem',
-                  fontWeight: 700,
+                  fontWeight: 400,
                   color: '#8B5E3C',
                   marginBottom: '4px',
                 }}
