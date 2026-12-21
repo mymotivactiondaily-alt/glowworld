@@ -137,16 +137,21 @@
   text-underline-offset: 5px;
 }
 .home-photo {
-  display: flex;
-  align-items: flex-end;
   width: calc(100% - 44px);
   margin: 36px 0 0 auto;
+}
+.home-photo img {
+  display: block;
+  width: 100%;
+  height: auto;
   aspect-ratio: 4 / 5;
-  padding: 14px;
+  object-fit: cover;
   background: var(--slot);
-  font-family: var(--serif);
-  font-style: italic;
-  line-height: 1.35;
+}
+.home-photo figcaption {
+  margin-top: 6px;
+  font-size: 0.875rem;
+  color: var(--cacao);
 }
 .home-pledges {
   padding-top: 40px;

@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import type { Product, Translation } from '../types';
 import { PRODUCTS } from '../constants';
+import { ProductPhoto } from './ProductPhoto';
 
 interface QuizProps {
   t: Translation;
@@ -174,20 +175,24 @@ export const Quiz = ({ t, onAddToCart }: QuizProps) => {
             marginBottom: '24px',
           }}
         >
-          <div
-            style={{
-              backgroundColor: '#D4B896',
-              height: '180px',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              fontSize: '0.85rem',
-              color: '#8B5E3C',
-              fontWeight: 600,
-            }}
-          >
-            [PHOTO PRODUIT]
-          </div>
+          {result.product.image ? (
+            <ProductPhoto src={result.product.image} t={t} />
+          ) : (
+            <div
+              style={{
+                backgroundColor: '#D4B896',
+                height: '180px',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                fontSize: '0.85rem',
+                color: '#8B5E3C',
+                fontWeight: 600,
+              }}
+            >
+              [PHOTO PRODUIT]
+            </div>
+          )}
           <div style={{ padding: '20px' }}>
             <h3
               style={{

@@ -79,9 +79,10 @@ export const HomePage = ({ t, lang }: HomePageProps) => {
             </Link>
           </div>
         </div>
-        <div className="home-photo" role="img" aria-label={fill(t.hero_photo_label)}>
-          {fill(t.hero_photo_label)}
-        </div>
+        <figure className="home-photo">
+          <img src="/images/hero-accueil.jpg" width={895} height={1120} alt={t.hero_photo_alt} />
+          <figcaption>{t.photo_ai_note}</figcaption>
+        </figure>
       </section>
 
       <section className="home-pledges" aria-labelledby="home-pledges-title">
