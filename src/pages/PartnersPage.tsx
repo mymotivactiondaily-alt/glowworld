@@ -10,10 +10,10 @@ export const PartnersPage = ({ t }: PartnersPageProps) => (
     <h1 className="text-4xl font-black uppercase tracking-tighter mb-8">{t.partners}</h1>
     <p className="text-white/70 text-lg mb-12">
       {t._lang === 'fr'
-        ? "Glowworld Hair collabore avec un réseau mondial de fabricants de qualité, de distributeurs spécialisés et d'influenceuses capillaires pour vous offrir les meilleures extensions naturelles."
+        ? "Glowworld Hair propose des extensions en fibre synthétique thermorésistante et, bientôt, en cheveux naturels Remy. Fabricants, distributeurs, créatrices : parlons-en."
         : t._lang === 'en'
-          ? 'Glowworld Hair collaborates with a global network of quality manufacturers, specialist distributors and hair influencers to offer you the finest natural extensions.'
-          : 'Glowworld Hair colabora con una red global de fabricantes de calidad, distribuidores especializados e influencers capilares para ofrecerte las mejores extensiones naturales.'}
+          ? 'Glowworld Hair offers extensions in heat-resistant synthetic fibre and, soon, in Remy human hair. Manufacturers, distributors, creators: let’s talk.'
+          : 'Glowworld Hair ofrece extensiones de fibra sintética termorresistente y, muy pronto, de cabello natural Remy. Fabricantes, distribuidores, creadoras: hablemos.'}
     </p>
 
     <section className="mb-12">
@@ -35,8 +35,8 @@ export const PartnersPage = ({ t }: PartnersPageProps) => (
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6 not-prose">
         {[
           {
-            t: t._lang === 'fr' ? 'Qualité Naturelle' : t._lang === 'en' ? 'Natural Quality' : 'Calidad Natural',
-            d: t._lang === 'fr' ? 'Cheveux Remy 100 % naturels, sélectionnés pour leur brillance et leur durabilité.' : t._lang === 'en' ? '100% natural Remy hair, selected for shine and durability.' : 'Cabello Remy 100 % natural, seleccionado por su brillo y durabilidad.',
+            t: t._lang === 'fr' ? 'Deux matières' : t._lang === 'en' ? 'Two materials' : 'Dos materiales',
+            d: t.tech_desc,
           },
           {
             t: t._lang === 'fr' ? 'Logistique Internationale' : t._lang === 'en' ? 'Global Logistics' : 'Logística Internacional',
@@ -75,7 +75,7 @@ export const PartnersPage = ({ t }: PartnersPageProps) => (
           ? "Vous êtes un fabricant, un distributeur ou une influenceuse capillaire ? Rejoignez l'aventure Glowworld Hair."
           : t._lang === 'en'
             ? 'Are you a manufacturer, distributor, or hair influencer? Join the Glowworld Hair adventure.'
-            : '¿Eres fabricante, distribuidor o influencer capilar? Únete a la aventura Glowworld Hair.'}
+            : '¿Es fabricante, distribuidor o influencer capilar? Únase a la aventura Glowworld Hair.'}
       </p>
       <p className="text-xs font-bold text-france-blue uppercase tracking-widest">contact@glowworld2026.com</p>
     </section>

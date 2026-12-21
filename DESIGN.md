@@ -178,6 +178,9 @@ Même gabarit en cacao, texte ivoire.
 ### Carte produit
 Fond blanc, rayon 12 px, emplacement photo en haut, nom en DM Serif Display, prix en terracotta, badge pilule éventuel.
 
+### Matière : pastille et filtre
+Pastille « Synthétique » / « Naturel Remy » (`MaterialBadge`) : même style pour les deux (fond ivoire, filet terracotta, texte `--terra-ink`, pilule), au-dessus du nom sur les cartes et le résultat du quiz. Filtre « Matière » au-dessus des catégories, combinable avec elles : pilules de 44 px min, `aria-pressed`, choix actif en `--terra-ink` sur blanc.
+
 ### Quiz « Trouve ton extension »
 Une question à la fois, options en cartes blanches (rayon 12 px, padding 14 × 20 px) ; option choisie en graisse 600 sur voile terracotta.
 

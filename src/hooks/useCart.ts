@@ -2,8 +2,12 @@ import { useState, useEffect, useRef } from 'react';
 import { doc, getDoc, setDoc } from 'firebase/firestore';
 import { db } from '../lib/firebase';
 import { useAuth } from '../contexts/AuthContext';
+import { isPurchasable, PRODUCTS } from '../constants';
 import { trackEvent } from '../lib/analytics';
 import type { Product, CartItem, Translation } from '../types';
+
+/** Refuse les produits inconnus ou pas encore en vente (d'après le catalogue, pas l'objet reçu). */
+const canBuy = (id: string) => PRODUCTS.some((p) => p.id === id && isPurchasable(p));
 
 export const useCart = () => {
   const { user } = useAuth();
@@ -20,7 +24,8 @@ export const useCart = () => {
           const cartRef = doc(db, 'carts', user.uid);
           const cartSnap = await getDoc(cartRef);
           if (cartSnap.exists()) {
-            const remoteCart = cartSnap.data().items || [];
+            // Un panier enregistré avant peut contenir des produits qui ne sont plus en vente.
+            const remoteCart = ((cartSnap.data().items || []) as CartItem[]).filter((item) => canBuy(item.id));
             if (remoteCart.length > 0) {
               setCart(remoteCart);
             }
@@ -62,10 +67,11 @@ export const useCart = () => {
   }, [cart, user]);
 
   const addToCart = (product: Product) => {
+    if (!canBuy(product.id)) return;
     trackEvent('add_to_cart', {
       item_id: product.id,
       item_name: product.name.fr,
-      price: product.price,
+      price: product.price ?? 0,
       currency: 'EUR',
     });
     setCart((prev) => {
@@ -113,12 +119,12 @@ export const useCart = () => {
     setIsCheckingOut(true);
 
     trackEvent('begin_checkout', {
-      value: cart.reduce((sum, item) => sum + item.price * item.quantity, 0),
+      value: cart.reduce((sum, item) => sum + (item.price ?? 0) * item.quantity, 0),
       currency: 'EUR',
       items: cart.map((item) => ({
         item_id: item.id,
         item_name: item.name.fr,
-        price: item.price,
+        price: item.price ?? 0,
         quantity: item.quantity,
       })),
     });

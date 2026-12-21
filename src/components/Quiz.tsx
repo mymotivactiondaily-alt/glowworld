@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import type { Product, Translation } from '../types';
-import { PRODUCTS } from '../constants';
+import { isPurchasable, PRODUCTS } from '../constants';
+import { MaterialBadge } from './MaterialBadge';
 import { ProductPhoto } from './ProductPhoto';
 
 interface QuizProps {
@@ -56,9 +57,9 @@ export const questions: Question[] = [
     key: 'budget',
     titleKey: 'quiz_q4',
     answers: [
-      { value: 'mini', label: 'Petit budget (< 20 €)' },
-      { value: 'moyen', label: 'Moyen (20–35 €)' },
-      { value: 'confort', label: 'Confort (> 35 €)' },
+      { value: 'mini', labelKey: 'quiz_budget_low' },
+      { value: 'moyen', labelKey: 'quiz_budget_mid' },
+      { value: 'confort', labelKey: 'quiz_budget_high' },
     ],
   },
   {
@@ -71,37 +72,54 @@ export const questions: Question[] = [
   },
 ];
 
-function getRecommendation(answers: Record<string, string>): { product: Product; reason: string } {
+interface Recommendation {
+  product: Product;
+  reasonKey: keyof Translation;
+}
+
+export function getRecommendation(answers: Record<string, string>): Recommendation {
   const { goal, exp, budget, time } = answers;
 
   let productId = 'clip-set-5';
-  let reason = "Notre best-seller polyvalent, idéal pour commencer.";
+  let reasonKey: keyof Translation = 'quiz_reason_default';
 
-  if (goal === 'rapidite' || time === 'express') {
-    productId = 'halo-extension';
-    reason = "Pose en moins d'une minute, sans clip ni colle. La plus rapide.";
+  if (exp === 'debutante' && budget === 'mini') {
+    // Débutante à petit budget : le set 5 pièces, quel que soit l'objectif.
+  } else if (goal === 'rapidite' || time === 'express') {
+    // Le halo dépasse le petit budget : on reste alors sur le set 5 pièces.
+    if (budget !== 'mini') {
+      productId = 'halo-extension';
+      reasonKey = 'quiz_reason_halo';
+    }
   } else if (exp === 'debutante' && budget === 'confort') {
     productId = 'kit-starter';
-    reason = "Tout ce qu'il faut pour débuter sans erreur, avec guide illustré.";
-  } else if (exp === 'debutante' && budget === 'mini') {
-    productId = 'clip-1-piece';
-    reason = "Idéal pour tester les extensions à petit prix.";
+    reasonKey = 'quiz_reason_kit';
   } else if (goal === 'couleur' && budget === 'confort') {
     productId = 'clip-set-balayage-roux';
-    reason = "Un dégradé roux cuivré prêt à poser, zéro décoloration.";
+    reasonKey = 'quiz_reason_roux';
   } else if (goal === 'couleur') {
     productId = 'clip-balayage';
-    reason = "Un balayage naturel sans salon, à poser en 5 minutes.";
+    reasonKey = 'quiz_reason_balayage';
   } else if (goal === 'volume' && answers.hair === 'fins') {
-    productId = 'clip-set-5';
-    reason = "+40 % de volume, léger et naturel pour les cheveux fins.";
+    reasonKey = 'quiz_reason_volume';
   } else if (goal === 'longueur' && (exp === 'habi' || answers.hair === 'epais')) {
     productId = 'clip-set-8';
-    reason = "Couverture totale, 8 pièces pour un résultat salon professionnel.";
+    reasonKey = 'quiz_reason_length';
   }
 
   const product = PRODUCTS.find((p) => p.id === productId) || PRODUCTS.find((p) => p.id === 'clip-set-5')!;
-  return { product, reason };
+  return { product, reasonKey };
+}
+
+/** Synthétique achetable à proposer quand le résultat ne l'est pas, selon le budget choisi. */
+export function getAlternative(budget: string): Product & { price: number } {
+  const inBudget = (price: number) =>
+    budget === 'mini' ? price < 25 : budget === 'moyen' ? price >= 25 && price <= 40 : price > 40;
+  // Ordre de proximité avec un set à clips.
+  const candidates = ['clip-set-5', 'halo-extension', 'kit-starter']
+    .map((id) => PRODUCTS.find((p) => p.id === id)!)
+    .filter(isPurchasable);
+  return candidates.find((p) => inBudget(p.price)) || candidates[0];
 }
 
 export const Quiz = ({ t, onAddToCart, initialHair }: QuizProps) => {
@@ -112,7 +130,7 @@ export const Quiz = ({ t, onAddToCart, initialHair }: QuizProps) => {
     preset ? { [questions[0].key]: preset } : {},
   );
   const [selectedAnswer, setSelectedAnswer] = useState<string | null>(null);
-  const [result, setResult] = useState<{ product: Product; reason: string } | null>(null);
+  const [result, setResult] = useState<Recommendation | null>(null);
 
   const currentQuestion = questions[step];
   const progress = ((step + 1) / questions.length) * 100;
@@ -152,6 +170,7 @@ export const Quiz = ({ t, onAddToCart, initialHair }: QuizProps) => {
 
   if (result) {
     const name = result.product.name[lang] || result.product.name.fr;
+    const alternative = isPurchasable(result.product) ? null : getAlternative(answers.budget);
     return (
       <div
         style={{
@@ -201,6 +220,9 @@ export const Quiz = ({ t, onAddToCart, initialHair }: QuizProps) => {
             </div>
           )}
           <div style={{ padding: '20px' }}>
+            <div style={{ marginBottom: '8px' }}>
+              <MaterialBadge material={result.product.material} t={t} />
+            </div>
             <h3
               style={{
                 fontFamily: 'var(--serif)',
@@ -219,20 +241,26 @@ export const Quiz = ({ t, onAddToCart, initialHair }: QuizProps) => {
                 marginBottom: '12px',
               }}
             >
-              {result.reason}
+              {t[result.reasonKey]}
             </p>
-            <div
-              style={{
-                fontSize: '1.5rem',
-                fontWeight: 700,
-                color: '#C4714A',
-                marginBottom: '20px',
-              }}
-            >
-              {result.product.price.toFixed(2)} €
-            </div>
+            {isPurchasable(result.product) ? (
+              <div
+                style={{
+                  fontSize: '1.5rem',
+                  fontWeight: 700,
+                  color: '#C4714A',
+                  marginBottom: '20px',
+                }}
+              >
+                {result.product.price.toFixed(2)} €
+              </div>
+            ) : (
+              <p style={{ fontWeight: 600, color: 'var(--cacao-deep)', marginBottom: '20px' }}>
+                {t.coming_soon}
+              </p>
+            )}
 
-            {onAddToCart && result.product.isAvailable !== false && (
+            {onAddToCart && isPurchasable(result.product) && (
               <button
                 onClick={() => onAddToCart(result.product)}
                 style={{
@@ -271,6 +299,60 @@ export const Quiz = ({ t, onAddToCart, initialHair }: QuizProps) => {
             </Link>
           </div>
         </div>
+
+        {alternative && (
+          <div
+            style={{
+              backgroundColor: 'var(--white)',
+              borderRadius: '12px',
+              border: '1px solid var(--line)',
+              padding: '20px',
+              marginBottom: '24px',
+            }}
+          >
+            <h3
+              style={{
+                fontFamily: 'var(--serif)',
+                fontWeight: 400,
+                fontSize: '1.3rem',
+                color: 'var(--cacao-deep)',
+                marginBottom: '12px',
+              }}
+            >
+              {t.quiz_alternative_title}
+            </h3>
+            <div style={{ marginBottom: '8px' }}>
+              <MaterialBadge material={alternative.material} t={t} />
+            </div>
+            <p style={{ color: 'var(--cacao-deep)', fontWeight: 600, marginBottom: '8px' }}>
+              {alternative.name[lang] || alternative.name.fr}
+            </p>
+            <div style={{ fontSize: '1.3rem', fontWeight: 700, color: 'var(--terra-ink)' }}>
+              {alternative.price.toFixed(2)} €
+            </div>
+            {onAddToCart && (
+              <button
+                type="button"
+                onClick={() => onAddToCart(alternative)}
+                style={{
+                  backgroundColor: 'var(--terra-ink)',
+                  color: 'var(--white)',
+                  border: 'none',
+                  borderRadius: '8px',
+                  minHeight: '44px',
+                  padding: '12px 28px',
+                  fontSize: '1rem',
+                  fontWeight: 600,
+                  cursor: 'pointer',
+                  width: '100%',
+                  marginTop: '16px',
+                }}
+              >
+                {t.quiz_result_cta}
+              </button>
+            )}
+          </div>
+        )}
 
         <button
           onClick={handleRestart}
