@@ -7,11 +7,14 @@ import { ProductPhoto } from './ProductPhoto';
 interface QuizProps {
   t: Translation;
   onAddToCart?: (p: Product) => void;
+  /** Réponse à la question 1 déjà donnée sur l'accueil : le quiz reprend à la question 2. */
+  initialHair?: string | null;
 }
 
 interface Answer {
   value: string;
-  label: string;
+  label?: string;
+  labelKey?: keyof Translation;
 }
 
 interface Question {
@@ -20,14 +23,14 @@ interface Question {
   answers: Answer[];
 }
 
-const questions: Question[] = [
+export const questions: Question[] = [
   {
     key: 'hair',
     titleKey: 'quiz_q1',
     answers: [
-      { value: 'fins', label: 'Fins & délicats' },
-      { value: 'moyens', label: 'Moyens & normaux' },
-      { value: 'epais', label: 'Épais & denses' },
+      { value: 'fins', labelKey: 'quiz_q1_fine' },
+      { value: 'moyens', labelKey: 'quiz_q1_medium' },
+      { value: 'epais', labelKey: 'quiz_q1_thick' },
     ],
   },
   {
@@ -101,9 +104,13 @@ function getRecommendation(answers: Record<string, string>): { product: Product;
   return { product, reason };
 }
 
-export const Quiz = ({ t, onAddToCart }: QuizProps) => {
-  const [step, setStep] = useState(0);
-  const [answers, setAnswers] = useState<Record<string, string>>({});
+export const Quiz = ({ t, onAddToCart, initialHair }: QuizProps) => {
+  // Valeur inconnue (ex. URL modifiée) : début normal à la question 1.
+  const preset = questions[0].answers.some((a) => a.value === initialHair) ? initialHair! : null;
+  const [step, setStep] = useState(preset ? 1 : 0);
+  const [answers, setAnswers] = useState<Record<string, string>>(
+    preset ? { [questions[0].key]: preset } : {},
+  );
   const [selectedAnswer, setSelectedAnswer] = useState<string | null>(null);
   const [result, setResult] = useState<{ product: Product; reason: string } | null>(null);
 
@@ -277,7 +284,7 @@ export const Quiz = ({ t, onAddToCart }: QuizProps) => {
             fontSize: '0.875rem',
           }}
         >
-          Recommencer le quiz
+          {t.quiz_restart}
         </button>
       </div>
     );
@@ -371,7 +378,7 @@ export const Quiz = ({ t, onAddToCart }: QuizProps) => {
               fontWeight: selectedAnswer === answer.value ? 600 : 400,
             }}
           >
-            {answer.label}
+            {answer.labelKey ? t[answer.labelKey] : answer.label}
           </button>
         ))}
       </div>

@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
+import React from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
 import type { Product, Translation } from '../types';
 import { PRODUCTS } from '../constants';
 import { ProductPhoto } from '../components/ProductPhoto';
@@ -18,7 +18,11 @@ const getLongDesc = (product: Product, lang: string): string => {
 };
 
 export const CatalogPage = ({ onAddToCart, t }: CatalogPageProps) => {
-  const [activeTab, setActiveTab] = useState<FilterTab>('all');
+  // L'onglet actif vient de l'URL (?cat=) ; sans paramètre ou valeur inconnue : tout.
+  const [params, setParams] = useSearchParams();
+  const cat = params.get('cat');
+  const activeTab: FilterTab = cat === 'clips' || cat === 'special' || cat === 'other' ? cat : 'all';
+  const setActiveTab = (tab: FilterTab) => setParams(tab === 'all' ? {} : { cat: tab }, { replace: true });
 
   const tabs: { key: FilterTab; label: string }[] = [
     { key: 'all', label: t.cat_all },

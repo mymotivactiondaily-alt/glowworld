@@ -1,6 +1,8 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { questions } from '../components/Quiz';
 import { fillOffer } from '../config/offers';
+import { PRODUCTS } from '../constants';
 import type { Lang, Translation } from '../types';
 
 interface HomePageProps {
@@ -24,8 +26,22 @@ const Icon = ({ children }: { children: React.ReactNode }) => (
   </svg>
 );
 
+/** Met en accent italique la partie du titre entourée d'astérisques dans les traductions. */
+const accent = (text: string) =>
+  text.split('*').map((part, i) => (i % 2 ? <em key={i}>{part}</em> : part));
+
 export const HomePage = ({ t, lang }: HomePageProps) => {
   const fill = (text: string) => fillOffer(text, lang);
+  // [À COMPLÉTER] photo du halo porté : renseigner son chemin ici. Sans photo, rien n'est affiché.
+  const haloPhoto: string | null = null;
+  const [hair, setHair] = useState<string | null>(null);
+  const halo = PRODUCTS.find((p) => p.id === 'halo-extension')!;
+  const haloPrice = new Intl.NumberFormat(lang, { style: 'currency', currency: 'EUR' }).format(halo.price);
+  const types = [
+    { cat: 'clips', title: t.home_types_clips_title, desc: t.home_types_clips_desc },
+    { cat: 'special', title: t.home_types_special_title, desc: t.home_types_special_desc },
+    { cat: 'other', title: t.home_types_other_title, desc: t.home_types_other_desc },
+  ];
   const pledges = [
     {
       title: t.pledge_ship_title,
@@ -97,6 +113,63 @@ export const HomePage = ({ t, lang }: HomePageProps) => {
           ))}
         </ul>
         {import.meta.env.DEV && <p className="home-provisional">{t.pledge_provisional}</p>}
+      </section>
+
+      <section className="home-quiz" aria-labelledby="home-quiz-title">
+        <h2 id="home-quiz-title">{accent(fill(t.home_quiz_title))}</h2>
+        <fieldset>
+          <legend>
+            <span className="home-quiz-step">{t.home_quiz_step}</span>
+            <span className="home-quiz-ask">{fill(t.quiz_q1)}</span>
+          </legend>
+          {questions[0].answers.map((a) => (
+            <label key={a.value} className="home-opt">
+              <input
+                type="radio"
+                name="home-hair"
+                value={a.value}
+                checked={hair === a.value}
+                onChange={() => setHair(a.value)}
+              />
+              {t[a.labelKey!]}
+            </label>
+          ))}
+        </fieldset>
+        <Link to={hair ? `/quiz?hair=${hair}` : '/quiz'} className="home-btn-dark">
+          {t.home_quiz_cta} <span aria-hidden="true">&rarr;</span>
+        </Link>
+      </section>
+
+      <section className="home-types" aria-labelledby="home-types-title">
+        <h2 id="home-types-title">{accent(fill(t.home_types_title))}</h2>
+        <ul>
+          {types.map((type) => (
+            <li key={type.cat}>
+              <Link to={`/catalog?cat=${type.cat}`}>
+                <h3>{type.title}</h3>
+                <p>{type.desc}</p>
+                <span className="home-types-arrow" aria-hidden="true">&rarr;</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section className="home-halo" aria-labelledby="home-halo-title">
+        {haloPhoto && (
+          <div className="home-halo-photo">
+            <img src={haloPhoto} alt="" />
+          </div>
+        )}
+        <div>
+          <h2 id="home-halo-title">{accent(fill(t.home_halo_title))}</h2>
+          <p>{t.home_halo_desc}</p>
+          <p className="home-halo-price">{haloPrice}</p>
+          <Link to="/catalog?cat=special" className="home-btn-dark">
+            {t.home_halo_cta} <span aria-hidden="true">&rarr;</span>
+          </Link>
+          <p className="home-halo-soon">{t.home_halo_soon}</p>
+        </div>
       </section>
     </div>
   );
