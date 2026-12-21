@@ -1,4 +1,5 @@
 import React from 'react';
+import { useSearchParams } from 'react-router-dom';
 import type { Product, Translation } from '../types';
 import { Quiz } from '../components/Quiz';
 
@@ -8,6 +9,8 @@ interface QuizPageProps {
 }
 
 export const QuizPage = ({ t, onAddToCart }: QuizPageProps) => {
+  const [params] = useSearchParams();
+  const hair = params.get('hair');
   return (
     <div
       style={{
@@ -16,7 +19,10 @@ export const QuizPage = ({ t, onAddToCart }: QuizPageProps) => {
         padding: '48px 16px',
       }}
     >
-      <Quiz t={t} onAddToCart={onAddToCart} />
+      {/* La clé repart à zéro si la réponse transmise change. */}
+      <div key={hair ?? ''}>
+        <Quiz t={t} onAddToCart={onAddToCart} initialHair={hair} />
+      </div>
     </div>
   );
 };
