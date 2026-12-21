@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import type { Lang, Translation } from '../types';
 import { cartLabel } from '../config/offers';
+import { PRODUCTS } from '../constants';
 
 interface NavbarProps {
   cartCount: number;
@@ -39,8 +40,8 @@ export const Navbar = ({ cartCount, onOpenCart, lang, setLang, t }: NavbarProps)
   // Routes existantes uniquement : pas de filtre par type dans /catalog, pas de page « compte ».
   const menuLinks = [
     { to: '/catalog', label: t.nav_clips },
-    { to: '/catalog', label: t.nav_keratin },
-    { to: '/catalog', label: t.nav_tape },
+    ...(PRODUCTS.some((p) => p.category === 'keratin') ? [{ to: '/catalog', label: t.nav_keratin }] : []),
+    ...(PRODUCTS.some((p) => p.category === 'tape') ? [{ to: '/catalog', label: t.nav_tape }] : []),
     { to: '/catalog', label: t.nav_halo },
     { to: '/catalog', label: t.nav_ponytails },
     { to: '/quiz', label: t.nav_quiz },
