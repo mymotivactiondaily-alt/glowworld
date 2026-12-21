@@ -36,7 +36,7 @@ export const HomePage = ({ t, lang }: HomePageProps) => {
   const haloPhoto: string | null = null;
   const [hair, setHair] = useState<string | null>(null);
   const halo = PRODUCTS.find((p) => p.id === 'halo-extension')!;
-  const haloPrice = new Intl.NumberFormat(lang, { style: 'currency', currency: 'EUR' }).format(halo.price);
+  const haloPrice = new Intl.NumberFormat(lang, { style: 'currency', currency: 'EUR' }).format(halo.price!);
   const types = [
     { cat: 'clips', title: t.home_types_clips_title, desc: t.home_types_clips_desc },
     { cat: 'special', title: t.home_types_special_title, desc: t.home_types_special_desc },

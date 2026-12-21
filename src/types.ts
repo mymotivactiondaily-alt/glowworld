@@ -1,7 +1,9 @@
 export interface Product {
   id: string;
   name: { fr: string; en: string; es: string };
-  price: number;
+  material: 'synthetic' | 'remy';
+  /** null : pas encore en vente, aucun prix à afficher. */
+  price: number | null;
   image: string;
   description: { fr: string; en: string; es: string };
   longDescription?: string | { fr: string; en: string; es: string };
@@ -115,6 +117,7 @@ export interface Translation {
   quiz_back: string;
   quiz_see_result: string;
   quiz_result_title: string;
+  quiz_alternative_title: string;
   quiz_result_cta: string;
   quiz_result_browse: string;
   quiz_restart: string;
@@ -182,6 +185,31 @@ export interface Translation {
   pledge_service_title: string;
   pledge_service_desc: string;
   pledge_provisional: string;
+  badge_synthetic: string;
+  badge_remy: string;
+  material_synthetic_full: string;
+  material_remy_full: string;
+  synthetic_no_human: string;
+  filter_material_label: string;
+  filter_material_all: string;
+  filter_synthetic: string;
+  filter_natural: string;
+  filter_empty: string;
+  filter_reset: string;
+  coming_soon: string;
+  add_short: string;
+  view_details: string;
+  quiz_budget_low: string;
+  quiz_budget_mid: string;
+  quiz_budget_high: string;
+  quiz_reason_default: string;
+  quiz_reason_halo: string;
+  quiz_reason_kit: string;
+  quiz_reason_piece: string;
+  quiz_reason_roux: string;
+  quiz_reason_balayage: string;
+  quiz_reason_volume: string;
+  quiz_reason_length: string;
 }
 
 export interface Order {

@@ -1,7 +1,8 @@
 import React from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import type { Product, Translation } from '../types';
-import { PRODUCTS } from '../constants';
+import { isPurchasable, PRODUCTS } from '../constants';
+import { MaterialBadge } from '../components/MaterialBadge';
 import { ProductPhoto } from '../components/ProductPhoto';
 
 interface CatalogPageProps {
@@ -10,6 +11,20 @@ interface CatalogPageProps {
 }
 
 type FilterTab = 'all' | 'clips' | 'special' | 'other';
+type MaterialFilter = 'all' | 'synthetic' | 'natural';
+
+const filterStyle = (active: boolean): React.CSSProperties => ({
+  minHeight: '44px',
+  padding: '10px 20px',
+  borderRadius: '99px',
+  border: '1px solid',
+  borderColor: active ? 'var(--terra-ink)' : 'var(--sand)',
+  backgroundColor: active ? 'var(--terra-ink)' : 'transparent',
+  color: active ? 'var(--white)' : 'var(--cacao-deep)',
+  fontWeight: active ? 600 : 400,
+  fontSize: '0.9rem',
+  cursor: 'pointer',
+});
 
 const getLongDesc = (product: Product, lang: string): string => {
   if (!product.longDescription) return '';
@@ -18,11 +33,17 @@ const getLongDesc = (product: Product, lang: string): string => {
 };
 
 export const CatalogPage = ({ onAddToCart, t }: CatalogPageProps) => {
-  // L'onglet actif vient de l'URL (?cat=) ; sans paramètre ou valeur inconnue : tout.
+  // Les filtres viennent de l'URL (?cat=&mat=) ; sans paramètre ou valeur inconnue : tout.
   const [params, setParams] = useSearchParams();
   const cat = params.get('cat');
+  const mat = params.get('mat');
   const activeTab: FilterTab = cat === 'clips' || cat === 'special' || cat === 'other' ? cat : 'all';
-  const setActiveTab = (tab: FilterTab) => setParams(tab === 'all' ? {} : { cat: tab }, { replace: true });
+  const activeMaterial: MaterialFilter = mat === 'synthetic' || mat === 'natural' ? mat : 'all';
+  const setFilters = (tab: FilterTab, material: MaterialFilter) =>
+    setParams(
+      { ...(tab !== 'all' && { cat: tab }), ...(material !== 'all' && { mat: material }) },
+      { replace: true },
+    );
 
   const tabs: { key: FilterTab; label: string }[] = [
     { key: 'all', label: t.cat_all },
@@ -31,12 +52,18 @@ export const CatalogPage = ({ onAddToCart, t }: CatalogPageProps) => {
     { key: 'other', label: t.cat_other },
   ];
 
+  const materials: { key: MaterialFilter; label: string }[] = [
+    { key: 'all', label: t.filter_material_all },
+    { key: 'synthetic', label: t.filter_synthetic },
+    { key: 'natural', label: t.filter_natural },
+  ];
+
   const filtered = PRODUCTS.filter((p) => {
+    if (activeMaterial === 'synthetic' && p.material !== 'synthetic') return false;
+    if (activeMaterial === 'natural' && p.material !== 'remy') return false;
     if (activeTab === 'all') return true;
-    if (activeTab === 'clips') return p.category === 'clips';
-    if (activeTab === 'special') return p.category === 'special';
     if (activeTab === 'other') return p.category === 'accessoires' || p.category === 'kits';
-    return true;
+    return p.category === activeTab;
   });
 
   const lang = t._lang;
@@ -58,6 +85,31 @@ export const CatalogPage = ({ onAddToCart, t }: CatalogPageProps) => {
           {t.seo_catalog_desc}
         </p>
 
+        {/* Filtre matière */}
+        <div
+          role="group"
+          aria-labelledby="filter-material-label"
+          style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center', marginBottom: '16px' }}
+        >
+          <span
+            id="filter-material-label"
+            style={{ flexBasis: '100%', fontSize: '0.875rem', fontWeight: 600, color: 'var(--cacao-deep)' }}
+          >
+            {t.filter_material_label}
+          </span>
+          {materials.map((m) => (
+            <button
+              key={m.key}
+              type="button"
+              aria-pressed={activeMaterial === m.key}
+              onClick={() => setFilters(activeTab, m.key)}
+              style={filterStyle(activeMaterial === m.key)}
+            >
+              {m.label}
+            </button>
+          ))}
+        </div>
+
         {/* Filter tabs */}
         <div
           style={{
@@ -65,29 +117,35 @@ export const CatalogPage = ({ onAddToCart, t }: CatalogPageProps) => {
             gap: '8px',
             flexWrap: 'wrap',
             marginBottom: '36px',
+            paddingTop: '16px',
+            borderTop: '1px solid var(--line)',
           }}
         >
           {tabs.map((tab) => (
             <button
               key={tab.key}
-              onClick={() => setActiveTab(tab.key)}
-              style={{
-                padding: '10px 20px',
-                borderRadius: '99px',
-                border: '1px solid',
-                borderColor: activeTab === tab.key ? '#C4714A' : '#D4B896',
-                backgroundColor: activeTab === tab.key ? '#C4714A' : 'transparent',
-                color: activeTab === tab.key ? '#F5F0EB' : '#8B5E3C',
-                fontWeight: activeTab === tab.key ? 600 : 400,
-                fontSize: '0.9rem',
-                cursor: 'pointer',
-                transition: 'all 0.2s',
-              }}
+              type="button"
+              aria-pressed={activeTab === tab.key}
+              onClick={() => setFilters(tab.key, activeMaterial)}
+              style={filterStyle(activeTab === tab.key)}
             >
               {tab.label}
             </button>
           ))}
         </div>
+
+        {filtered.length === 0 && (
+          <div role="status" style={{ textAlign: 'center', padding: '32px 0', color: 'var(--cacao-deep)' }}>
+            <p style={{ marginBottom: '16px' }}>{t.filter_empty}</p>
+            <button
+              type="button"
+              onClick={() => setFilters('all', 'all')}
+              style={{ ...filterStyle(false), borderColor: 'var(--terra-ink)', color: 'var(--terra-ink)', fontWeight: 600 }}
+            >
+              {t.filter_reset}
+            </button>
+          </div>
+        )}
 
         {/* Products grid */}
         <div
@@ -145,7 +203,8 @@ export const CatalogPage = ({ onAddToCart, t }: CatalogPageProps) => {
 
                 <div style={{ padding: '20px', flex: 1, display: 'flex', flexDirection: 'column' }}>
                   {/* Badges */}
-                  <div style={{ display: 'flex', gap: '6px', marginBottom: '8px', flexWrap: 'wrap' }}>
+                  <div style={{ display: 'flex', gap: '6px', marginBottom: '8px', flexWrap: 'wrap', alignItems: 'center' }}>
+                    <MaterialBadge material={product.material} t={t} />
                     {product.isPremium && (
                       <span
                         style={{
@@ -159,21 +218,6 @@ export const CatalogPage = ({ onAddToCart, t }: CatalogPageProps) => {
                         }}
                       >
                         {t.premium_edition}
-                      </span>
-                    )}
-                    {product.isAvailable === false && (
-                      <span
-                        style={{
-                          backgroundColor: '#D4B896',
-                          color: '#8B5E3C',
-                          fontSize: '0.65rem',
-                          fontWeight: 700,
-                          padding: '2px 8px',
-                          borderRadius: '99px',
-                          textTransform: 'uppercase',
-                        }}
-                      >
-                        Bientôt
                       </span>
                     )}
                   </div>
@@ -191,8 +235,7 @@ export const CatalogPage = ({ onAddToCart, t }: CatalogPageProps) => {
                   </h3>
                   <p
                     style={{
-                      color: '#8B5E3C',
-                      opacity: 0.75,
+                      color: 'var(--cacao-deep)',
                       fontSize: '0.875rem',
                       marginBottom: '8px',
                       flex: 1,
@@ -213,59 +256,78 @@ export const CatalogPage = ({ onAddToCart, t }: CatalogPageProps) => {
 
                   {/* Price + CTA */}
                   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px' }}>
-                    <span
-                      style={{
-                        fontFamily: 'var(--serif)',
-                        fontSize: '1.3rem',
-                        fontWeight: 400,
-                        color: '#C4714A',
-                      }}
-                    >
-                      {product.price.toFixed(2)} €
-                    </span>
-                    <button
-                      onClick={() => product.isAvailable !== false && onAddToCart(product)}
-                      disabled={product.isAvailable === false}
-                      style={{
-                        backgroundColor: product.isAvailable === false ? '#D4B896' : '#C4714A',
-                        color: '#F5F0EB',
-                        border: 'none',
-                        borderRadius: '6px',
-                        padding: '10px 16px',
-                        fontSize: '0.85rem',
-                        fontWeight: 600,
-                        cursor: product.isAvailable === false ? 'not-allowed' : 'pointer',
-                        transition: 'background-color 0.2s',
-                        whiteSpace: 'nowrap',
-                      }}
-                      onMouseEnter={(e) => {
-                        if (product.isAvailable !== false) {
-                          (e.currentTarget as HTMLElement).style.backgroundColor = '#8B5E3C';
-                        }
-                      }}
-                      onMouseLeave={(e) => {
-                        if (product.isAvailable !== false) {
-                          (e.currentTarget as HTMLElement).style.backgroundColor = '#C4714A';
-                        }
-                      }}
-                    >
-                      {product.isAvailable === false ? 'Bientôt' : t.cart_checkout.replace('Paiement Sécurisé', 'Ajouter')}
-                    </button>
+                    {isPurchasable(product) ? (
+                      <>
+                        <span
+                          style={{
+                            fontFamily: 'var(--serif)',
+                            fontSize: '1.3rem',
+                            fontWeight: 400,
+                            color: 'var(--terra-ink)',
+                          }}
+                        >
+                          {product.price.toFixed(2)} €
+                        </span>
+                        <button
+                          onClick={() => onAddToCart(product)}
+                          style={{
+                            backgroundColor: 'var(--terra-ink)',
+                            color: 'var(--white)',
+                            border: 'none',
+                            borderRadius: '6px',
+                            minHeight: '44px',
+                            padding: '10px 16px',
+                            fontSize: '0.85rem',
+                            fontWeight: 600,
+                            cursor: 'pointer',
+                            transition: 'background-color 0.2s',
+                            whiteSpace: 'nowrap',
+                          }}
+                          onMouseEnter={(e) => {
+                            (e.currentTarget as HTMLElement).style.backgroundColor = 'var(--cacao-deep)';
+                          }}
+                          onMouseLeave={(e) => {
+                            (e.currentTarget as HTMLElement).style.backgroundColor = 'var(--terra-ink)';
+                          }}
+                        >
+                          {t.add_short}
+                        </button>
+                      </>
+                    ) : (
+                      <button
+                        disabled
+                        style={{
+                          flex: 1,
+                          backgroundColor: 'transparent',
+                          color: 'var(--cacao-deep)',
+                          border: '1px solid var(--sand)',
+                          borderRadius: '6px',
+                          minHeight: '44px',
+                          padding: '10px 16px',
+                          fontSize: '0.85rem',
+                          fontWeight: 600,
+                          cursor: 'not-allowed',
+                        }}
+                      >
+                        {t.coming_soon}
+                      </button>
+                    )}
                   </div>
 
                   <Link
                     to={`/product/${product.id}`}
                     style={{
-                      display: 'block',
-                      textAlign: 'center',
-                      color: '#8B5E3C',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      minHeight: '44px',
+                      color: 'var(--cacao-deep)',
                       fontSize: '0.8rem',
                       marginTop: '8px',
                       textDecoration: 'underline',
-                      opacity: 0.7,
                     }}
                   >
-                    Voir le détail
+                    {t.view_details}
                   </Link>
                 </div>
               </div>

@@ -8,6 +8,7 @@ import dotenv from "dotenv";
 import { Resend } from 'resend';
 import admin from 'firebase-admin';
 import { LAUNCH_OFFER_ACTIVE, LAUNCH_PRICE, REGULAR_PRICE } from './src/constants.js';
+import { PRODUCTS, isPurchasable } from './src/constants.js';
 
 dotenv.config();
 
@@ -427,6 +428,12 @@ async function startServer() {
         itemsCount: items?.length,
         lang
       });
+
+      // Seuls les produits du catalogue actuellement en vente peuvent être payés.
+      const sellable = (item: any) => PRODUCTS.some((p) => p.id === item?.id && isPurchasable(p));
+      if (!Array.isArray(items) || items.length === 0 || !items.every(sellable)) {
+        return res.status(400).json({ error: "Unknown or unavailable product in cart." });
+      }
 
       const origin = req.headers.origin || `https://${req.headers.host}`;
 
