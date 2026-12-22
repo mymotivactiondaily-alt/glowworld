@@ -1,0 +1,25 @@
+// Route retirée de server.ts : elle renvoyait la réponse Shopify (jeton compris) à n'importe quel visiteur.
+  app.get('/shopify/get-token', async (req, res) => {
+    const shop = 'glowworld-2026.myshopify.com';
+    const clientId = 'afd5865d77cdecc6bd1733fafd82f961';
+    const clientSecret = process.env.SHOPIFY_API_SECRET;
+
+    console.log(`🔐 Shopify: Tentative d'échange direct pour ${shop}...`);
+
+    try {
+      const response = await fetch(`https://${shop}/admin/oauth/access_token`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ 
+          client_id: clientId, 
+          client_secret: clientSecret, 
+          grant_type: 'client_credentials' 
+        })
+      });
+      const data = await response.json() as any;
+      res.json(data);
+    } catch (err) {
+      res.status(500).json({ error: "Erreur lors de l'appel Shopify", details: err });
+    }
+  });
+

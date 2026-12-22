@@ -7,8 +7,8 @@ import Stripe from "stripe";
 import dotenv from "dotenv";
 import { Resend } from 'resend';
 import admin from 'firebase-admin';
-import { LAUNCH_OFFER_ACTIVE, LAUNCH_PRICE, REGULAR_PRICE } from './src/constants.js';
-import { PRODUCTS, isPurchasable } from './src/constants.js';
+import { PRODUCTS } from './src/constants.js';
+import { buildCheckoutCart } from './src/server/checkout.js';
 
 dotenv.config();
 
@@ -106,7 +106,7 @@ async function createShopifyOrder(orderData: any, session: any) {
             ? (typeof item.name === 'object' ? (item.name.fr || item.name.en || item.name.es) : item.name)
             : item.id,
           quantity: item.qty || 1,
-          price: item.price ? String(item.price) : String(LAUNCH_OFFER_ACTIVE ? LAUNCH_PRICE : REGULAR_PRICE), // Dynamic price from metadata
+          price: String(item.price ?? PRODUCTS.find((p) => p.id === item.id)?.price), // Prix des metadata, sinon catalogue
           requires_shipping: true,
         })),
         shipping_address: shipping ? {
@@ -188,7 +188,7 @@ async function startServer() {
     if (!clientSecret) {
       console.error("❌ SHOPIFY_TOKEN_SECRET is missing from environment variables.");
     } else {
-      console.log(`🔐 SHOPIFY_TOKEN_SECRET is present (length: ${clientSecret.length})`);
+      console.log("🔐 SHOPIFY_TOKEN_SECRET is present.");
     }
 
     if (!code) return res.status(400).send("Code manquant");
@@ -207,13 +207,13 @@ async function startServer() {
       });
       
       const rawText = await response.text();
-      console.log('Shopify response:', rawText.substring(0, 200));
+      console.log('Shopify response status:', response.status);
 
       let data: any;
       try {
         data = JSON.parse(rawText);
       } catch (e) {
-        return res.status(500).send(`Shopify a renvoyé du HTML au lieu de JSON. Début de réponse : ${rawText.substring(0, 200)}`);
+        return res.status(500).send("Shopify a renvoyé du HTML au lieu de JSON.");
       }
       
       if (data.access_token) {
@@ -221,48 +221,20 @@ async function startServer() {
           token: data.access_token,
           updatedAt: admin.firestore.FieldValue.serverTimestamp()
         });
-        console.log('✅ Shopify token generated and saved to Firestore:', data.access_token);
+        console.log('✅ Shopify token generated and saved to Firestore.');
         res.send(`
           <div style="font-family: sans-serif; padding: 20px;">
             <h2>✅ Token généré avec succès !</h2>
             <p>Le token a été sauvegardé dans Firestore.</p>
-            <div style="background: #f4f4f4; padding: 15px; border-radius: 5px; word-break: break-all;">
-              <strong>TOKEN:</strong> <br/>
-              <code>${data.access_token}</code>
-            </div>
             <p style="margin-top: 20px;">Vous pouvez maintenant fermer cette fenêtre.</p>
           </div>
         `);
       } else {
-        res.status(500).send(`Erreur Shopify : ${JSON.stringify(data)}`);
+        res.status(500).send("Erreur Shopify : aucun token reçu.");
       }
     } catch (err) {
       console.error("❌ OAuth Callback Error:", err);
       res.status(500).send("Erreur lors de l'échange du token.");
-    }
-  });
-
-  app.get('/shopify/get-token', async (req, res) => {
-    const shop = 'glowworld-2026.myshopify.com';
-    const clientId = 'afd5865d77cdecc6bd1733fafd82f961';
-    const clientSecret = process.env.SHOPIFY_API_SECRET;
-
-    console.log(`🔐 Shopify: Tentative d'échange direct pour ${shop}...`);
-
-    try {
-      const response = await fetch(`https://${shop}/admin/oauth/access_token`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ 
-          client_id: clientId, 
-          client_secret: clientSecret, 
-          grant_type: 'client_credentials' 
-        })
-      });
-      const data = await response.json() as any;
-      res.json(data);
-    } catch (err) {
-      res.status(500).json({ error: "Erreur lors de l'appel Shopify", details: err });
     }
   });
 
@@ -415,39 +387,40 @@ async function startServer() {
 
   // API Route for Stripe Checkout
   app.post("/api/create-checkout-session", async (req, res) => {
+    const { items, lang: rawLang, userId, userEmail } = req.body ?? {};
+
+    // Panier validé en premier : prix et libellés viennent uniquement du catalogue.
+    const cart = buildCheckoutCart(items, rawLang);
+    if (cart.ok === false) {
+      return res.status(400).json({ error: cart.error });
+    }
+    const { lang, lines } = cart;
+
     if (!stripe) {
       return res.status(500).json({ error: "Stripe is not configured on the server." });
     }
 
     try {
-      const { items, lang, userId, userEmail } = req.body;
-
       console.log("Checkout request:", { 
         hasUserEmail: !!userEmail, 
         userEmailType: typeof userEmail,
-        itemsCount: items?.length,
+        itemsCount: lines.length,
         lang
       });
 
-      // Seuls les produits du catalogue actuellement en vente peuvent être payés.
-      const sellable = (item: any) => PRODUCTS.some((p) => p.id === item?.id && isPurchasable(p));
-      if (!Array.isArray(items) || items.length === 0 || !items.every(sellable)) {
-        return res.status(400).json({ error: "Unknown or unavailable product in cart." });
-      }
-
       const origin = req.headers.origin || `https://${req.headers.host}`;
 
-      const lineItems = items.map((item: any) => ({
+      const lineItems = lines.map((line) => ({
         price_data: {
           currency: "eur",
           product_data: {
-            name: item.name[lang as 'fr' | 'en' | 'es'] || item.name.fr,
+            name: line.name,
             // Only send absolute URLs to Stripe
-            images: item.image && item.image.startsWith('http') ? [item.image] : [],
+            images: line.image.startsWith('http') ? [line.image] : [],
           },
-          unit_amount: Math.round(item.price * 100),
+          unit_amount: Math.round(line.price * 100),
         },
-        quantity: item.quantity,
+        quantity: line.quantity,
       }));
 
       const sessionConfig: any = {
@@ -459,9 +432,9 @@ async function startServer() {
         customer_creation: 'always',
         metadata: {
           userId: userId || 'guest',
-          items: JSON.stringify(items.map((i: any) => ({ id: i.id, qty: i.quantity, price: i.price }))).slice(0, 490)
+          items: JSON.stringify(lines.map((l) => ({ id: l.id, qty: l.quantity, price: l.price }))).slice(0, 490)
         },
-        locale: lang === 'fr' ? 'fr' : lang === 'es' ? 'es' : 'en',
+        locale: lang,
         shipping_address_collection: {
           allowed_countries: ['FR', 'BE', 'CH', 'CA', 'ES', 'US', 'GB', 'DE', 'IT', 'NL'],
         },
