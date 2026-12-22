@@ -9,6 +9,7 @@ import { Resend } from 'resend';
 import admin from 'firebase-admin';
 import { PRODUCTS } from './src/constants.js';
 import { buildCheckoutCart } from './src/server/checkout.js';
+import { createAdminAuth } from './src/server/adminAuth.js';
 
 dotenv.config();
 
@@ -456,192 +457,11 @@ async function startServer() {
     }
   });
 
-  // Welcome Email Route for new registrations
-  app.post("/api/welcome-email", async (req, res) => {
-    const { email, displayName } = req.body;
-    if (!email || !resend) return res.status(400).json({ error: "Missing data" });
-    try {
-      await resend.emails.send({
-        from: 'GlowWorld 2026 <contact@glowworld2026.com>',
-        to: email,
-        subject: '🎇 Bienvenue chez GlowWorld 2026 !',
-        html: `
-          <div style="font-family:sans-serif;max-width:600px;margin:auto;padding:20px;background:#0a0f1e;color:white;border-radius:12px;">
-            <h1 style="color:#003399;text-align:center;">Bienvenue ${displayName || ''} ! 🎇</h1>
-            <p>Merci de rejoindre GlowWorld 2026 — la technologie au service de la passion du foot.</p>
-            <p>Votre compte est maintenant actif. Vous pouvez dès maintenant :</p>
-            <ul>
-              <li>🛒 Commander votre bracelet LED</li>
-              <li>📦 Suivre vos commandes</li>
-              <li>⚡ Recevoir les offres exclusives</li>
-            </ul>
-            <div style="text-align:center;margin-top:30px;">
-              <a href="https://www.glowworld2026.com/catalog" style="background:#003399;color:white;padding:12px 30px;border-radius:8px;text-decoration:none;font-weight:bold;">
-                Découvrir la boutique
-              </a>
-            </div>
-            <p style="font-size:12px;color:#666;text-align:center;margin-top:30px;">GlowWorld 2026 - L'émotion en temps réel.</p>
-          </div>
-        `
-      });
-      res.json({ success: true });
-    } catch (err: any) {
-      console.error("Welcome Email Error:", err);
-    }
-  });
-
-  // ============================================
-  // FAN PAGE - Request Access (Magic Link)
-  // ============================================
-  app.post("/api/fan/request-access", async (req, res) => {
-    try {
-      const { email, country } = req.body;
-
-      if (!email || !country) {
-        return res.status(400).json({ error: "missing_fields" });
-      }
-
-      const ADMIN_EMAILS = [
-        'mymotivactiondaily@gmail.com'
-      ];
-
-      const emailToCheck = email.toLowerCase().trim();
-
-      // ÉTAPE 0 — WHITELIST ADMIN (vérifier EN PREMIER)
-      if (!ADMIN_EMAILS.includes(emailToCheck)) {
-        // ÉTAPE 1 — Pour les autres emails : Récupérer TOUTES les commandes paid
-        const ordersSnapshot = await db.collection('orders')
-          .where('email', '==', emailToCheck)
-          .where('status', '==', 'paid')
-          .get();
-
-        if (ordersSnapshot.empty) {
-          console.log(`🚫 Fan access refused: no order for ${email}`);
-          return res.json({ success: false, error: "no_order" });
-        }
-
-        // ÉTAPE 2 : Construire la liste de tous les product IDs achetés
-        const purchasedProductIds: string[] = [];
-        ordersSnapshot.forEach(doc => {
-          const order = doc.data();
-          if (order.items && Array.isArray(order.items)) {
-            order.items.forEach((item: any) => {
-              if (item.id) purchasedProductIds.push(item.id);
-            });
-          }
-        });
-
-        // ÉTAPE 3 : Mapper le country reçu en body vers son product ID correspondant
-        const COUNTRY_TO_PRODUCT: Record<string, string> = {
-          france: 'france-pro',
-          brazil: 'brazil-pro',
-          usa: 'usa-pro',
-          argentina: 'argentina-pro',
-          mexico: 'mexico-pro',
-          canada: 'canada-pro',
-          portugal: 'portugal-pro',
-          spain: 'spain-pro'
-        };
-
-        const UNIVERSAL_PACKS = [
-          'supporter-pack',
-          'family-pack-pro',
-          'team-pack-pro',
-          'host-edition'
-        ];
-
-        const requiredProductId = COUNTRY_TO_PRODUCT[country.toLowerCase()];
-
-        // ÉTAPE 4 : Vérifier que le product ID du pays est dans la liste OU pack universel
-        const hasAccess = UNIVERSAL_PACKS.some(id => purchasedProductIds.includes(id)) || 
-                          (requiredProductId && purchasedProductIds.includes(requiredProductId));
-
-        // ÉTAPE 5 — Si non trouvé
-        if (!hasAccess) {
-          console.log(`🚫 Fan access refused: country mismatch for ${email} (requested: ${country})`);
-          return res.json({ success: false, error: "no_order_for_country" });
-        }
-      }
-
-      // 2. Générer un token unique (75 jours validity)
-      const token = `fan_${Date.now()}_${Math.random().toString(36).substring(2, 15)}`;
-      const expiresAt = Date.now() + (75 * 24 * 60 * 60 * 1000);
-
-      // 3. Sauvegarder dans Firestore collection fan_tokens
-      await db.collection('fan_tokens').doc(token).set({
-        email: email.toLowerCase().trim(),
-        country,
-        createdAt: admin.firestore.FieldValue.serverTimestamp(),
-        expiresAt,
-        used: false,
-      });
-
-      // 4. Envoyer magic link par email via Resend
-      if (resend) {
-        const origin = req.headers.origin || `https://${req.headers.host}`;
-        const magicLink = `${origin}/fan/${country}?token=${token}`;
-
-        await resend.emails.send({
-          from: 'GlowWorld 2026 <contact@glowworld2026.com>',
-          to: email,
-          subject: '🎇 Votre accès Fan Zone GlowWorld 2026',
-          html: `
-          <div style="font-family:sans-serif;max-width:600px;margin:auto;padding:24px;background:#0a0f1e;color:white;border-radius:12px;">
-            <h1 style="color:#003399;text-align:center;">Accès Fan Zone débloqué 🎇</h1>
-            <p>Bonjour,</p>
-            <p>Cliquez sur le bouton ci-dessous pour accéder à votre espace Fan exclusif.</p>
-            <div style="text-align:center;margin:30px 0;">
-              <a href="${magicLink}" style="background:#003399;color:white;padding:14px 32px;border-radius:8px;text-decoration:none;font-weight:bold;display:inline-block;">
-                Accéder à ma Fan Zone
-              </a>
-            </div>
-            <p style="font-size:12px;color:#999;">Ce lien est valable 75 jours. Ne le partagez pas.</p>
-            <p style="font-size:12px;color:#666;text-align:center;margin-top:30px;">GlowWorld 2026 - L'émotion en temps réel.</p>
-          </div>
-        `
-        });
-        console.log(`✅ Fan access granted: magic link sent to ${email}`);
-      }
-
-      return res.json({ success: true });
-    } catch (err: any) {
-      console.error("❌ Fan request-access Error:", err);
-      return res.status(500).json({ success: false, error: "server_error" });
-    }
-  });
-
-  // ============================================
-  // FAN PAGE - Verify Token
-  // ============================================
-  app.get("/api/fan/verify-token", async (req, res) => {
-    try {
-      const token = req.query.token as string;
-      if (!token) return res.json({ valid: false });
-
-      const doc = await db.collection('fan_tokens').doc(token).get();
-      if (!doc.exists) return res.json({ valid: false });
-
-      const data = doc.data();
-      if (!data) return res.json({ valid: false });
-
-      // Token expiré ?
-      if (data.expiresAt && Date.now() > data.expiresAt) {
-        return res.json({ valid: false, reason: 'expired' });
-      }
-
-      return res.json({ valid: true, email: data.email, country: data.country });
-    } catch (err: any) {
-      console.error("❌ Fan verify-token Error:", err);
-      return res.json({ valid: false });
-    }
-  });
+  // Un seul contrôle pour toutes les routes admin (compteur d'essais partagé).
+  const requireAdmin = createAdminAuth();
 
   // Admin Route for fetching recent orders
-  app.get("/api/admin/orders", async (req, res) => {
-    const adminKey = req.headers['x-admin-key'];
-    if (!adminKey || adminKey !== process.env.ADMIN_SECRET_KEY) {
-      return res.status(401).json({ error: "Non autorisé" });
-    }
+  app.get("/api/admin/orders", requireAdmin, async (req, res) => {
     try {
       const snapshot = await db.collection('orders')
         .orderBy('createdAt', 'desc')
@@ -656,13 +476,7 @@ async function startServer() {
   });
 
   // Administration Route for Exporting CSV
-  app.post("/api/export-csv", async (req, res) => {
-    const adminKey = req.headers['x-admin-key'];
-
-    if (!adminKey || adminKey !== process.env.ADMIN_SECRET_KEY) {
-      return res.status(401).json({ error: "Non autorisé. Clé admin invalide ou manquante." });
-    }
-
+  app.post("/api/export-csv", requireAdmin, async (req, res) => {
     try {
       const ordersSnapshot = await db.collection('orders')
         .where('exported', '==', false)

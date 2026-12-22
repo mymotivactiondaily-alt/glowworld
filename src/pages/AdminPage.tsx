@@ -18,14 +18,16 @@ import {
 import { cn } from '../lib/utils';
 import type { Translation, Order, DashboardStats } from '../types';
 
+// Le mot de passe n'est vérifié que par le serveur ; on le garde le temps de l'onglet.
+const KEY_STORAGE = 'admin_key';
+
 interface AdminPageProps {
   t: Translation;
 }
 
 export const AdminPage = ({ t }: AdminPageProps) => {
-  const [isAuthenticated, setIsAuthenticated] = useState<boolean>(
-    sessionStorage.getItem('admin_access') === 'true'
-  );
+  const [adminKey, setAdminKey] = useState(() => sessionStorage.getItem(KEY_STORAGE) ?? '');
+  const isAuthenticated = adminKey !== '';
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [orders, setOrders] = useState<Order[]>([]);
@@ -37,53 +39,73 @@ export const AdminPage = ({ t }: AdminPageProps) => {
   const [isLoading, setIsLoading] = useState(false);
   const [exportLoading, setExportLoading] = useState(false);
 
-  // Constants from env
-  const ADMIN_PASSWORD = import.meta.env.VITE_ADMIN_PASSWORD;
-  const ADMIN_SECRET_KEY = import.meta.env.VITE_ADMIN_SECRET_KEY;
-
-  const handleLogin = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (password === ADMIN_PASSWORD) {
-      setIsAuthenticated(true);
-      sessionStorage.setItem('admin_access', 'true');
-      setError('');
-    } else {
-      setError('Mot de passe incorrect');
-    }
+  const logout = (message: string) => {
+    sessionStorage.removeItem(KEY_STORAGE);
+    setAdminKey('');
+    setOrders([]);
+    setStats({ totalSales: 0, totalOrders: 0, pendingExports: 0 });
+    setError(message);
   };
 
-  const fetchData = async () => {
-    if (!isAuthenticated) return;
+  // Charge les commandes ; la session ne s'ouvre que si le serveur accepte la clé.
+  const fetchData = async (key: string) => {
     setIsLoading(true);
     try {
       const response = await fetch('/api/admin/orders', {
         headers: {
-          'x-admin-key': ADMIN_SECRET_KEY || ''
+          'x-admin-key': key
         }
       });
-      const data = await response.json();
-      if (Array.isArray(data)) {
-        setOrders(data);
-        
-        // Calculate stats
-        const total = data.reduce((acc, order) => acc + (order.amount || 0), 0);
-        const pending = data.filter(o => !o.exported).length;
-        setStats({
-          totalSales: total,
-          totalOrders: data.length,
-          pendingExports: pending
-        });
+      if (response.status === 401) {
+        logout('Mot de passe incorrect');
+        return;
       }
+      const data = response.ok ? await response.json() : null;
+      if (!Array.isArray(data)) {
+        const message = response.status === 429
+          ? 'Trop d’essais. Réessayez plus tard.'
+          : 'Erreur serveur. Réessayez.';
+        setError(message);
+        if (isAuthenticated) alert(message);
+        return;
+      }
+
+      sessionStorage.setItem(KEY_STORAGE, key);
+      setAdminKey(key);
+      setError('');
+      setOrders(data);
+
+      // Calculate stats
+      const total = data.reduce((acc, order) => acc + (order.amount || 0), 0);
+      const pending = data.filter(o => !o.exported).length;
+      setStats({
+        totalSales: total,
+        totalOrders: data.length,
+        pendingExports: pending
+      });
     } catch (err) {
       console.error('Failed to fetch orders:', err);
+      setError('Erreur réseau. Réessayez.');
     } finally {
       setIsLoading(false);
     }
   };
 
+  const handleLogin = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!password) {
+      setError('Mot de passe incorrect');
+      return;
+    }
+    setError('');
+    setPassword('');
+    fetchData(password);
+  };
+
+  // Au rechargement de la page : revérifie la clé gardée dans l'onglet.
   useEffect(() => {
-    fetchData();
-  }, [isAuthenticated]);
+    if (adminKey) fetchData(adminKey);
+  }, []);
 
   const handleExport = async () => {
     setExportLoading(true);
@@ -91,11 +113,13 @@ export const AdminPage = ({ t }: AdminPageProps) => {
       const response = await fetch('/api/export-csv', {
         method: 'POST',
         headers: {
-          'x-admin-key': ADMIN_SECRET_KEY || ''
+          'x-admin-key': adminKey
         }
       });
       
-      if (response.ok) {
+      if (response.status === 401) {
+        logout('Mot de passe incorrect');
+      } else if (response.ok) {
         const blob = await response.blob();
         const url = window.URL.createObjectURL(blob);
         const a = document.createElement('a');
@@ -107,10 +131,10 @@ export const AdminPage = ({ t }: AdminPageProps) => {
         document.body.removeChild(a);
         
         // Refresh data
-        await fetchData();
+        await fetchData(adminKey);
       } else {
         const errorData = await response.json();
-        alert(errorData.message || 'Erreur lors de l’export');
+        alert(errorData.message || errorData.error || 'Erreur lors de l’export');
       }
     } catch (err) {
       console.error('Export error:', err);
