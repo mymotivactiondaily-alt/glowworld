@@ -16,6 +16,7 @@ import {
   AlertCircle
 } from 'lucide-react';
 import { cn } from '../lib/utils';
+import { formatItems, orderDate } from '../lib/orders';
 import type { Translation, Order, DashboardStats } from '../types';
 
 // Le mot de passe n'est vérifié que par le serveur ; on le garde le temps de l'onglet.
@@ -294,9 +295,7 @@ export const AdminPage = ({ t }: AdminPageProps) => {
                       className="text-slate-300 hover:bg-white/5 transition-colors"
                     >
                       <td className="px-6 py-4 text-sm">
-                        {order.createdAt?.toDate 
-                          ? new Date(order.createdAt.toDate()).toLocaleDateString('fr-FR')
-                          : new Date().toLocaleDateString('fr-FR')}
+                        {orderDate(order.createdAt)?.toLocaleDateString('fr-FR') ?? '—'}
                       </td>
                       <td className="px-6 py-4">
                         <div className="flex flex-col">
@@ -306,7 +305,7 @@ export const AdminPage = ({ t }: AdminPageProps) => {
                       </td>
                       <td className="px-6 py-4">
                         <span className="text-xs block max-w-xs truncate">
-                          {order.items.map(i => `${i.name.fr || i.name} (x${i.qty})`).join(', ')}
+                          {formatItems(order.items, ', ')}
                         </span>
                       </td>
                       <td className="px-6 py-4 font-bold text-white">

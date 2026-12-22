@@ -47,7 +47,7 @@
       }
 
       const ADMIN_EMAILS = [
-        'mymotivactiondaily@gmail.com'
+        '<e-mail masqué>'
       ];
 
       const emailToCheck = email.toLowerCase().trim();

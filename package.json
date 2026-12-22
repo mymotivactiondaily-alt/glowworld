@@ -13,7 +13,7 @@
     "preview": "vite preview",
     "clean": "rm -rf dist",
     "lint": "tsc --noEmit",
-    "test": "tsx --test src/server/checkout.test.ts src/server/adminAuth.test.ts"
+    "test": "tsx --test src/server/checkout.test.ts src/server/adminAuth.test.ts src/lib/orders.test.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.91.1",

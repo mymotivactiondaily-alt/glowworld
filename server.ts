@@ -10,6 +10,7 @@ import admin from 'firebase-admin';
 import { PRODUCTS } from './src/constants.js';
 import { buildCheckoutCart } from './src/server/checkout.js';
 import { createAdminAuth } from './src/server/adminAuth.js';
+import { buildOrdersCsv } from './src/lib/orders.js';
 
 dotenv.config();
 
@@ -489,30 +490,7 @@ async function startServer() {
       const orders = ordersSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() as any }));
 
       // CSV Generation (RFC 4180 compliant)
-      const headers = ["Order ID", "Email", "Amount", "Currency", "Status", "Items", "Shipping Name", "Address", "City", "Postal Code", "Country", "Date"];
-      const csvRows = orders.map(order => {
-        const itemsStr = order.items.map((i: any) => `${i.name} (x${i.qty})`).join('; ');
-        const rowData = [
-          order.orderId || '',
-          order.email || '',
-          order.amount || 0,
-          order.currency || 'eur',
-          order.status || 'paid',
-          itemsStr,
-          order.shipping?.name || '',
-          order.shipping?.address?.line1 || '',
-          order.shipping?.address?.city || '',
-          order.shipping?.address?.postal_code || '',
-          order.shipping?.address?.country || '',
-          order.createdAt && typeof order.createdAt.toDate === 'function'
-            ? order.createdAt.toDate().toISOString()
-            : new Date().toISOString()
-        ];
-        // Escape quotes and wrap in quotes
-        return rowData.map(val => `"${String(val).replace(/"/g, '""')}"`).join(',');
-      });
-
-      const csvContent = [headers.join(','), ...csvRows].join('\n');
+      const csvContent = buildOrdersCsv(orders);
 
       // Update Firestore: Mark as exported in a single batch
       const batch = db.batch();
