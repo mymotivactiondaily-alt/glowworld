@@ -1,5 +1,5 @@
 import { initializeApp } from 'firebase/app';
-import { getAuth, GoogleAuthProvider, onAuthStateChanged, signInAnonymously } from 'firebase/auth';
+import { getAuth, GoogleAuthProvider, signInAnonymously } from 'firebase/auth';
 import { getFirestore } from 'firebase/firestore';
 import { getAnalytics } from 'firebase/analytics';
 
@@ -22,16 +22,23 @@ export const db = getFirestore(app);
 export const googleProvider = new GoogleAuthProvider();
 export const analytics = typeof window !== 'undefined' ? getAnalytics(app) : null;
 
-// Auto sign-in anonymously at startup
-// Ensures Firestore has a valid auth token before any component
-// tries to read/write (avoids "Missing or insufficient permissions"
-// on initial WebSocket connection)
-onAuthStateChanged(auth, (user) => {
-  if (!user) {
-    signInAnonymously(auth).catch((err) => {
-      console.error('[Firebase] Auto anonymous sign-in failed:', err);
+// Pas de compte à la simple visite : un compte anonyme n'est créé qu'au premier ajout au panier.
+let pendingSignIn: Promise<void> | null = null;
+
+/** Garantit un utilisateur (anonyme au besoin). Les appels simultanés partagent la même promesse. */
+export const ensureSignedIn = (): Promise<void> => {
+  pendingSignIn ??= auth
+    .authStateReady() // laisse une éventuelle session enregistrée se restaurer
+    .then(async () => {
+      if (!auth.currentUser) await signInAnonymously(auth);
+    })
+    .finally(() => {
+      pendingSignIn = null;
     });
-  }
-});
+  return pendingSignIn;
+};
+
+/** Attend la session (restauration ou connexion anonyme en cours) sans créer de compte. */
+export const whenAuthSettled = (): Promise<void> => pendingSignIn ?? auth.authStateReady();
 
 export default app;
