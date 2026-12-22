@@ -199,6 +199,9 @@ Liste sans cartes : filet haut 2 px `--cacao-deep`, séparateurs `--line`, icôn
 ### Menu mobile (burger)
 Bouton de 44 px (`aria-expanded`, `aria-controls`, libellé qui passe de « Ouvrir » à « Fermer le menu »). Menu pleine largeur sous la barre, fond blanc rosé, liens de 52 px minimum en DM Serif Display 1,5 rem. Se ferme au clic sur un lien, à Échap et au changement de page.
 
+### Tiroir panier
+Panneau droit ivoire (440 px, pleine largeur sous 480 px), voile cacao 50 %, progression terracotta foncé vers la livraison offerte, lignes filetées, bouton payer terracotta foncé rayon 2 px, erreur en bloc dans le tiroir (jamais d'alert). Aucun tarif de port ni remise calculée.
+
 ### Pied de page
 Bloc cacao, texte ivoire à 80 %, liens en 0,875 rem.
 
