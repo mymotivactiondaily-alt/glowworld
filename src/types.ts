@@ -219,7 +219,7 @@ export interface Order {
   amount: number;
   currency: string;
   status: string;
-  items: Array<{ id: string; name: any; qty: number }>;
+  items: Array<{ id: string; qty: number; price?: number; name?: any }>;
   exported: boolean;
   createdAt: any;
   shipping?: {

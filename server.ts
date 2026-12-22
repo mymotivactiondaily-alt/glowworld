@@ -7,8 +7,10 @@ import Stripe from "stripe";
 import dotenv from "dotenv";
 import { Resend } from 'resend';
 import admin from 'firebase-admin';
-import { LAUNCH_OFFER_ACTIVE, LAUNCH_PRICE, REGULAR_PRICE } from './src/constants.js';
-import { PRODUCTS, isPurchasable } from './src/constants.js';
+import { PRODUCTS } from './src/constants.js';
+import { buildCheckoutCart } from './src/server/checkout.js';
+import { createAdminAuth } from './src/server/adminAuth.js';
+import { buildOrdersCsv } from './src/lib/orders.js';
 
 dotenv.config();
 
@@ -106,7 +108,7 @@ async function createShopifyOrder(orderData: any, session: any) {
             ? (typeof item.name === 'object' ? (item.name.fr || item.name.en || item.name.es) : item.name)
             : item.id,
           quantity: item.qty || 1,
-          price: item.price ? String(item.price) : String(LAUNCH_OFFER_ACTIVE ? LAUNCH_PRICE : REGULAR_PRICE), // Dynamic price from metadata
+          price: String(item.price ?? PRODUCTS.find((p) => p.id === item.id)?.price), // Prix des metadata, sinon catalogue
           requires_shipping: true,
         })),
         shipping_address: shipping ? {
@@ -188,7 +190,7 @@ async function startServer() {
     if (!clientSecret) {
       console.error("❌ SHOPIFY_TOKEN_SECRET is missing from environment variables.");
     } else {
-      console.log(`🔐 SHOPIFY_TOKEN_SECRET is present (length: ${clientSecret.length})`);
+      console.log("🔐 SHOPIFY_TOKEN_SECRET is present.");
     }
 
     if (!code) return res.status(400).send("Code manquant");
@@ -207,13 +209,13 @@ async function startServer() {
       });
       
       const rawText = await response.text();
-      console.log('Shopify response:', rawText.substring(0, 200));
+      console.log('Shopify response status:', response.status);
 
       let data: any;
       try {
         data = JSON.parse(rawText);
       } catch (e) {
-        return res.status(500).send(`Shopify a renvoyé du HTML au lieu de JSON. Début de réponse : ${rawText.substring(0, 200)}`);
+        return res.status(500).send("Shopify a renvoyé du HTML au lieu de JSON.");
       }
       
       if (data.access_token) {
@@ -221,48 +223,20 @@ async function startServer() {
           token: data.access_token,
           updatedAt: admin.firestore.FieldValue.serverTimestamp()
         });
-        console.log('✅ Shopify token generated and saved to Firestore:', data.access_token);
+        console.log('✅ Shopify token generated and saved to Firestore.');
         res.send(`
           <div style="font-family: sans-serif; padding: 20px;">
             <h2>✅ Token généré avec succès !</h2>
             <p>Le token a été sauvegardé dans Firestore.</p>
-            <div style="background: #f4f4f4; padding: 15px; border-radius: 5px; word-break: break-all;">
-              <strong>TOKEN:</strong> <br/>
-              <code>${data.access_token}</code>
-            </div>
             <p style="margin-top: 20px;">Vous pouvez maintenant fermer cette fenêtre.</p>
           </div>
         `);
       } else {
-        res.status(500).send(`Erreur Shopify : ${JSON.stringify(data)}`);
+        res.status(500).send("Erreur Shopify : aucun token reçu.");
       }
     } catch (err) {
       console.error("❌ OAuth Callback Error:", err);
       res.status(500).send("Erreur lors de l'échange du token.");
-    }
-  });
-
-  app.get('/shopify/get-token', async (req, res) => {
-    const shop = 'glowworld-2026.myshopify.com';
-    const clientId = 'afd5865d77cdecc6bd1733fafd82f961';
-    const clientSecret = process.env.SHOPIFY_API_SECRET;
-
-    console.log(`🔐 Shopify: Tentative d'échange direct pour ${shop}...`);
-
-    try {
-      const response = await fetch(`https://${shop}/admin/oauth/access_token`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ 
-          client_id: clientId, 
-          client_secret: clientSecret, 
-          grant_type: 'client_credentials' 
-        })
-      });
-      const data = await response.json() as any;
-      res.json(data);
-    } catch (err) {
-      res.status(500).json({ error: "Erreur lors de l'appel Shopify", details: err });
     }
   });
 
@@ -415,39 +389,40 @@ async function startServer() {
 
   // API Route for Stripe Checkout
   app.post("/api/create-checkout-session", async (req, res) => {
+    const { items, lang: rawLang, userId, userEmail } = req.body ?? {};
+
+    // Panier validé en premier : prix et libellés viennent uniquement du catalogue.
+    const cart = buildCheckoutCart(items, rawLang);
+    if (cart.ok === false) {
+      return res.status(400).json({ error: cart.error });
+    }
+    const { lang, lines } = cart;
+
     if (!stripe) {
       return res.status(500).json({ error: "Stripe is not configured on the server." });
     }
 
     try {
-      const { items, lang, userId, userEmail } = req.body;
-
       console.log("Checkout request:", { 
         hasUserEmail: !!userEmail, 
         userEmailType: typeof userEmail,
-        itemsCount: items?.length,
+        itemsCount: lines.length,
         lang
       });
 
-      // Seuls les produits du catalogue actuellement en vente peuvent être payés.
-      const sellable = (item: any) => PRODUCTS.some((p) => p.id === item?.id && isPurchasable(p));
-      if (!Array.isArray(items) || items.length === 0 || !items.every(sellable)) {
-        return res.status(400).json({ error: "Unknown or unavailable product in cart." });
-      }
-
       const origin = req.headers.origin || `https://${req.headers.host}`;
 
-      const lineItems = items.map((item: any) => ({
+      const lineItems = lines.map((line) => ({
         price_data: {
           currency: "eur",
           product_data: {
-            name: item.name[lang as 'fr' | 'en' | 'es'] || item.name.fr,
+            name: line.name,
             // Only send absolute URLs to Stripe
-            images: item.image && item.image.startsWith('http') ? [item.image] : [],
+            images: line.image.startsWith('http') ? [line.image] : [],
           },
-          unit_amount: Math.round(item.price * 100),
+          unit_amount: Math.round(line.price * 100),
         },
-        quantity: item.quantity,
+        quantity: line.quantity,
       }));
 
       const sessionConfig: any = {
@@ -459,9 +434,9 @@ async function startServer() {
         customer_creation: 'always',
         metadata: {
           userId: userId || 'guest',
-          items: JSON.stringify(items.map((i: any) => ({ id: i.id, qty: i.quantity, price: i.price }))).slice(0, 490)
+          items: JSON.stringify(lines.map((l) => ({ id: l.id, qty: l.quantity, price: l.price }))).slice(0, 490)
         },
-        locale: lang === 'fr' ? 'fr' : lang === 'es' ? 'es' : 'en',
+        locale: lang,
         shipping_address_collection: {
           allowed_countries: ['FR', 'BE', 'CH', 'CA', 'ES', 'US', 'GB', 'DE', 'IT', 'NL'],
         },
@@ -483,192 +458,11 @@ async function startServer() {
     }
   });
 
-  // Welcome Email Route for new registrations
-  app.post("/api/welcome-email", async (req, res) => {
-    const { email, displayName } = req.body;
-    if (!email || !resend) return res.status(400).json({ error: "Missing data" });
-    try {
-      await resend.emails.send({
-        from: 'GlowWorld 2026 <contact@glowworld2026.com>',
-        to: email,
-        subject: '🎇 Bienvenue chez GlowWorld 2026 !',
-        html: `
-          <div style="font-family:sans-serif;max-width:600px;margin:auto;padding:20px;background:#0a0f1e;color:white;border-radius:12px;">
-            <h1 style="color:#003399;text-align:center;">Bienvenue ${displayName || ''} ! 🎇</h1>
-            <p>Merci de rejoindre GlowWorld 2026 — la technologie au service de la passion du foot.</p>
-            <p>Votre compte est maintenant actif. Vous pouvez dès maintenant :</p>
-            <ul>
-              <li>🛒 Commander votre bracelet LED</li>
-              <li>📦 Suivre vos commandes</li>
-              <li>⚡ Recevoir les offres exclusives</li>
-            </ul>
-            <div style="text-align:center;margin-top:30px;">
-              <a href="https://www.glowworld2026.com/catalog" style="background:#003399;color:white;padding:12px 30px;border-radius:8px;text-decoration:none;font-weight:bold;">
-                Découvrir la boutique
-              </a>
-            </div>
-            <p style="font-size:12px;color:#666;text-align:center;margin-top:30px;">GlowWorld 2026 - L'émotion en temps réel.</p>
-          </div>
-        `
-      });
-      res.json({ success: true });
-    } catch (err: any) {
-      console.error("Welcome Email Error:", err);
-    }
-  });
-
-  // ============================================
-  // FAN PAGE - Request Access (Magic Link)
-  // ============================================
-  app.post("/api/fan/request-access", async (req, res) => {
-    try {
-      const { email, country } = req.body;
-
-      if (!email || !country) {
-        return res.status(400).json({ error: "missing_fields" });
-      }
-
-      const ADMIN_EMAILS = [
-        'mymotivactiondaily@gmail.com'
-      ];
-
-      const emailToCheck = email.toLowerCase().trim();
-
-      // ÉTAPE 0 — WHITELIST ADMIN (vérifier EN PREMIER)
-      if (!ADMIN_EMAILS.includes(emailToCheck)) {
-        // ÉTAPE 1 — Pour les autres emails : Récupérer TOUTES les commandes paid
-        const ordersSnapshot = await db.collection('orders')
-          .where('email', '==', emailToCheck)
-          .where('status', '==', 'paid')
-          .get();
-
-        if (ordersSnapshot.empty) {
-          console.log(`🚫 Fan access refused: no order for ${email}`);
-          return res.json({ success: false, error: "no_order" });
-        }
-
-        // ÉTAPE 2 : Construire la liste de tous les product IDs achetés
-        const purchasedProductIds: string[] = [];
-        ordersSnapshot.forEach(doc => {
-          const order = doc.data();
-          if (order.items && Array.isArray(order.items)) {
-            order.items.forEach((item: any) => {
-              if (item.id) purchasedProductIds.push(item.id);
-            });
-          }
-        });
-
-        // ÉTAPE 3 : Mapper le country reçu en body vers son product ID correspondant
-        const COUNTRY_TO_PRODUCT: Record<string, string> = {
-          france: 'france-pro',
-          brazil: 'brazil-pro',
-          usa: 'usa-pro',
-          argentina: 'argentina-pro',
-          mexico: 'mexico-pro',
-          canada: 'canada-pro',
-          portugal: 'portugal-pro',
-          spain: 'spain-pro'
-        };
-
-        const UNIVERSAL_PACKS = [
-          'supporter-pack',
-          'family-pack-pro',
-          'team-pack-pro',
-          'host-edition'
-        ];
-
-        const requiredProductId = COUNTRY_TO_PRODUCT[country.toLowerCase()];
-
-        // ÉTAPE 4 : Vérifier que le product ID du pays est dans la liste OU pack universel
-        const hasAccess = UNIVERSAL_PACKS.some(id => purchasedProductIds.includes(id)) || 
-                          (requiredProductId && purchasedProductIds.includes(requiredProductId));
-
-        // ÉTAPE 5 — Si non trouvé
-        if (!hasAccess) {
-          console.log(`🚫 Fan access refused: country mismatch for ${email} (requested: ${country})`);
-          return res.json({ success: false, error: "no_order_for_country" });
-        }
-      }
-
-      // 2. Générer un token unique (75 jours validity)
-      const token = `fan_${Date.now()}_${Math.random().toString(36).substring(2, 15)}`;
-      const expiresAt = Date.now() + (75 * 24 * 60 * 60 * 1000);
-
-      // 3. Sauvegarder dans Firestore collection fan_tokens
-      await db.collection('fan_tokens').doc(token).set({
-        email: email.toLowerCase().trim(),
-        country,
-        createdAt: admin.firestore.FieldValue.serverTimestamp(),
-        expiresAt,
-        used: false,
-      });
-
-      // 4. Envoyer magic link par email via Resend
-      if (resend) {
-        const origin = req.headers.origin || `https://${req.headers.host}`;
-        const magicLink = `${origin}/fan/${country}?token=${token}`;
-
-        await resend.emails.send({
-          from: 'GlowWorld 2026 <contact@glowworld2026.com>',
-          to: email,
-          subject: '🎇 Votre accès Fan Zone GlowWorld 2026',
-          html: `
-          <div style="font-family:sans-serif;max-width:600px;margin:auto;padding:24px;background:#0a0f1e;color:white;border-radius:12px;">
-            <h1 style="color:#003399;text-align:center;">Accès Fan Zone débloqué 🎇</h1>
-            <p>Bonjour,</p>
-            <p>Cliquez sur le bouton ci-dessous pour accéder à votre espace Fan exclusif.</p>
-            <div style="text-align:center;margin:30px 0;">
-              <a href="${magicLink}" style="background:#003399;color:white;padding:14px 32px;border-radius:8px;text-decoration:none;font-weight:bold;display:inline-block;">
-                Accéder à ma Fan Zone
-              </a>
-            </div>
-            <p style="font-size:12px;color:#999;">Ce lien est valable 75 jours. Ne le partagez pas.</p>
-            <p style="font-size:12px;color:#666;text-align:center;margin-top:30px;">GlowWorld 2026 - L'émotion en temps réel.</p>
-          </div>
-        `
-        });
-        console.log(`✅ Fan access granted: magic link sent to ${email}`);
-      }
-
-      return res.json({ success: true });
-    } catch (err: any) {
-      console.error("❌ Fan request-access Error:", err);
-      return res.status(500).json({ success: false, error: "server_error" });
-    }
-  });
-
-  // ============================================
-  // FAN PAGE - Verify Token
-  // ============================================
-  app.get("/api/fan/verify-token", async (req, res) => {
-    try {
-      const token = req.query.token as string;
-      if (!token) return res.json({ valid: false });
-
-      const doc = await db.collection('fan_tokens').doc(token).get();
-      if (!doc.exists) return res.json({ valid: false });
-
-      const data = doc.data();
-      if (!data) return res.json({ valid: false });
-
-      // Token expiré ?
-      if (data.expiresAt && Date.now() > data.expiresAt) {
-        return res.json({ valid: false, reason: 'expired' });
-      }
-
-      return res.json({ valid: true, email: data.email, country: data.country });
-    } catch (err: any) {
-      console.error("❌ Fan verify-token Error:", err);
-      return res.json({ valid: false });
-    }
-  });
+  // Un seul contrôle pour toutes les routes admin (compteur d'essais partagé).
+  const requireAdmin = createAdminAuth();
 
   // Admin Route for fetching recent orders
-  app.get("/api/admin/orders", async (req, res) => {
-    const adminKey = req.headers['x-admin-key'];
-    if (!adminKey || adminKey !== process.env.ADMIN_SECRET_KEY) {
-      return res.status(401).json({ error: "Non autorisé" });
-    }
+  app.get("/api/admin/orders", requireAdmin, async (req, res) => {
     try {
       const snapshot = await db.collection('orders')
         .orderBy('createdAt', 'desc')
@@ -683,13 +477,7 @@ async function startServer() {
   });
 
   // Administration Route for Exporting CSV
-  app.post("/api/export-csv", async (req, res) => {
-    const adminKey = req.headers['x-admin-key'];
-
-    if (!adminKey || adminKey !== process.env.ADMIN_SECRET_KEY) {
-      return res.status(401).json({ error: "Non autorisé. Clé admin invalide ou manquante." });
-    }
-
+  app.post("/api/export-csv", requireAdmin, async (req, res) => {
     try {
       const ordersSnapshot = await db.collection('orders')
         .where('exported', '==', false)
@@ -702,30 +490,7 @@ async function startServer() {
       const orders = ordersSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() as any }));
 
       // CSV Generation (RFC 4180 compliant)
-      const headers = ["Order ID", "Email", "Amount", "Currency", "Status", "Items", "Shipping Name", "Address", "City", "Postal Code", "Country", "Date"];
-      const csvRows = orders.map(order => {
-        const itemsStr = order.items.map((i: any) => `${i.name} (x${i.qty})`).join('; ');
-        const rowData = [
-          order.orderId || '',
-          order.email || '',
-          order.amount || 0,
-          order.currency || 'eur',
-          order.status || 'paid',
-          itemsStr,
-          order.shipping?.name || '',
-          order.shipping?.address?.line1 || '',
-          order.shipping?.address?.city || '',
-          order.shipping?.address?.postal_code || '',
-          order.shipping?.address?.country || '',
-          order.createdAt && typeof order.createdAt.toDate === 'function'
-            ? order.createdAt.toDate().toISOString()
-            : new Date().toISOString()
-        ];
-        // Escape quotes and wrap in quotes
-        return rowData.map(val => `"${String(val).replace(/"/g, '""')}"`).join(',');
-      });
-
-      const csvContent = [headers.join(','), ...csvRows].join('\n');
+      const csvContent = buildOrdersCsv(orders);
 
       // Update Firestore: Mark as exported in a single batch
       const batch = db.batch();

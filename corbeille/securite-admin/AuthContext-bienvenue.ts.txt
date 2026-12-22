@@ -1,0 +1,16 @@
+// Retiré de src/contexts/AuthContext.tsx avec la route /api/welcome-email.
+// Appel (nouveau compte, après trackEvent sign_up) :
+//   await sendWelcomeEmail(firebaseUser.email!, firebaseUser.displayName);
+
+const sendWelcomeEmail = async (email: string, displayName: string | null) => {
+  try {
+    await fetch('/api/welcome-email', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, displayName })
+    });
+  } catch (err) {
+    console.error('Welcome email error:', err);
+  }
+};
+
