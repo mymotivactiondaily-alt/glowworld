@@ -46,7 +46,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       setUser(firebaseUser);
       setLoading(false);
 
-      if (firebaseUser) {
+      // Un compte anonyme (panier) n'a ni profil, ni e-mail de bienvenue, ni inscription comptée.
+      if (firebaseUser && !firebaseUser.isAnonymous) {
         // Sync user profile to Firestore
         const userRef = doc(db, 'users', firebaseUser.uid);
         const userSnap = await getDoc(userRef);
