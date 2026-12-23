@@ -9,6 +9,7 @@ import { Resend } from 'resend';
 import admin from 'firebase-admin';
 import { PRODUCTS } from './src/constants.js';
 import { buildCheckoutCart } from './src/server/checkout.js';
+import { shippingOptions } from './src/server/shipping.js';
 import { createAdminAuth } from './src/server/adminAuth.js';
 import { buildOrdersCsv } from './src/lib/orders.js';
 
@@ -428,6 +429,7 @@ async function startServer() {
       const sessionConfig: any = {
         payment_method_types: ["card"],
         line_items: lineItems,
+        shipping_options: shippingOptions(lines, lang),
         mode: "payment",
         success_url: `${origin}/success?session_id={CHECKOUT_SESSION_ID}`,
         cancel_url: `${origin}/cancel`,

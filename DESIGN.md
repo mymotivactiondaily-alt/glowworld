@@ -188,7 +188,7 @@ Une question à la fois, options en cartes blanches (rayon 12 px, padding 14 × 
 Bloc cacao (#8B5E3C), texte ivoire en 1 rem minimum (ivoire sur cacao : 4,9:1), tout en haut du site. Ligne 1 : livraison offerte. Ligne 2 : offre de bienvenue et bouton « copier le code » (bordure en tirets, zone tactile de 44 px minimum, repli « Copiez-le à la main » si le presse-papiers est refusé).
 
 ### Offres : constante unique
-Les montants vivent seulement dans `src/config/offers.ts` (`OFFER` : seuil de livraison offerte, jours de remboursement, pourcentage et code de bienvenue), **provisoires, à confirmer par Bruno**. Les textes (`src/i18n/translations.ts`) utilisent `{amount}`, `{days}`, `{percent}`, `{code}`, `{count}`, remplacés par le code avec une espace insécable (« 35 € », « -10 % », « 30 jours »; en anglais « €35 »). Ne jamais écrire un montant en dur ailleurs.
+Les montants vivent seulement dans `src/config/offers.ts` (`OFFER` : seuil de livraison offerte, frais de port, jours de remboursement, pourcentage et code de bienvenue), **provisoires, à confirmer par Bruno**. Les textes (`src/i18n/translations.ts`) utilisent `{amount}`, `{days}`, `{percent}`, `{code}`, `{count}`, remplacés par le code avec une espace insécable (« 35 € », « -10 % », « 30 jours »; en anglais « €35 »). Ne jamais écrire un montant en dur ailleurs.
 
 ### Héros d'accueil (`HomePage`, classes `.home-*`)
 Colonne alignée à gauche (480 px max, marges 16 px). Titre DM Serif, seconde partie en italique `--terra-ink`. Bouton vers le quiz en `--terra-ink`, texte `--white`, rayon 2 px, 56 px min ; lien souligné vers le catalogue. Photo 4/5 avec légende visible, décalée à droite sur mobile, angles droits, sans lueur ni zoom. À partir de 900 px : texte et photo en 2 colonnes, conteneur 1100 px.
@@ -200,7 +200,7 @@ Liste sans cartes : filet haut 2 px `--cacao-deep`, séparateurs `--line`, icôn
 Bouton de 44 px (`aria-expanded`, `aria-controls`, libellé qui passe de « Ouvrir » à « Fermer le menu »). Menu pleine largeur sous la barre, fond blanc rosé, liens de 52 px minimum en DM Serif Display 1,5 rem. Se ferme au clic sur un lien, à Échap et au changement de page.
 
 ### Tiroir panier
-Panneau droit ivoire (440 px, pleine largeur sous 480 px), voile cacao 50 %, progression terracotta foncé vers la livraison offerte, lignes filetées, bouton payer terracotta foncé rayon 2 px, erreur en bloc dans le tiroir (jamais d'alert). Aucun tarif de port ni remise calculée.
+Panneau droit ivoire (440 px, pleine largeur sous 480 px), voile cacao 50 %, progression terracotta foncé vers la livraison offerte, lignes filetées, bouton payer terracotta foncé rayon 2 px, erreur en bloc dans le tiroir (jamais d'alert). Récapitulatif Sous-total, Livraison (montant ou « Offerte »), Total, puis note sur la remise ; aucune remise calculée.
 
 ### Pied de page
 Bloc cacao, texte ivoire à 80 %, liens en 0,875 rem.

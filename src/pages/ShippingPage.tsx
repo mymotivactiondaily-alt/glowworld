@@ -1,12 +1,16 @@
 import { Translation } from '../types';
 import { Truck, Info, MapPin, Mail, Zap } from 'lucide-react';
 import { Helmet } from 'react-helmet-async';
+import { fillOffer, OFFER } from '../config/offers';
+import { formatEuro } from '../lib/cart';
+import type { Lang } from '../types';
 
 interface ShippingPageProps {
   t: Translation;
 }
 
 export const ShippingPage = ({ t }: ShippingPageProps) => {
+  const lang = t._lang as Lang;
   const shippingData = [
     { country: '🇫🇷 France', standard: '6-9 jours', express: '3-5 jours' },
     { country: '🇧🇪 Belgique', standard: '7-10 jours', express: '4-6 jours' },
@@ -82,6 +86,10 @@ export const ShippingPage = ({ t }: ShippingPageProps) => {
               </h2>
             </div>
             <ul className="space-y-4 text-white/70">
+              <li className="flex gap-3">
+                <span className="text-[#002395] font-bold">•</span>
+                {fillOffer(t.shipping_fee_info, lang, { fee: formatEuro(Math.round(OFFER.shippingFee * 100), lang) })}
+              </li>
               <li className="flex gap-3">
                 <span className="text-[#002395] font-bold">•</span>
                 Les commandes sont traitées sous 24-48h ouvrées

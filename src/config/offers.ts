@@ -4,6 +4,8 @@ import type { Lang } from '../types';
 // Source unique des montants et du code promo : ne les écrire nulle part ailleurs.
 export const OFFER = {
   freeShippingFrom: 35,
+  /** Frais de port standard en euros, sous le seuil (avant remise). */
+  shippingFee: 4.9,
   refundDays: 30,
   welcomePercent: 10,
   welcomeCode: 'BIENVENUE10',
