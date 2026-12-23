@@ -47,6 +47,7 @@ function AppContent() {
     isCartOpen,
     setIsCartOpen,
     isCheckingOut,
+    checkoutError,
     addToCart,
     updateQty,
     removeFromCart,
@@ -105,7 +106,7 @@ function AppContent() {
         t={t}
         onCheckout={() => handleCheckout(t)}
         isCheckingOut={isCheckingOut}
-        onAddToCart={addToCart}
+        checkoutError={checkoutError}
       />
 
       <CookieConsent />

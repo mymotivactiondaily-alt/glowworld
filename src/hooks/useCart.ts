@@ -4,25 +4,8 @@ import { auth, db, ensureSignedIn, whenAuthSettled } from '../lib/firebase';
 import { useAuth } from '../contexts/AuthContext';
 import { isPurchasable, PRODUCTS } from '../constants';
 import { trackEvent } from '../lib/analytics';
+import { clampQuantity, mergeCarts } from '../lib/cart';
 import type { Product, CartItem, Translation } from '../types';
-
-/**
- * Réunit le panier enregistré et le panier à l'écran.
- * `sameShopper` : les deux peuvent contenir les mêmes articles (on garde la plus grande quantité) ;
- * sinon les articles à l'écran sont de nouveaux ajouts (on additionne).
- */
-const mergeCarts = (remote: CartItem[], local: CartItem[], sameShopper: boolean): CartItem[] => {
-  const merged = [...remote];
-  for (const item of local) {
-    const i = merged.findIndex((m) => m.id === item.id);
-    if (i < 0) merged.push(item);
-    else {
-      const quantity = sameShopper ? Math.max(merged[i].quantity, item.quantity) : merged[i].quantity + item.quantity;
-      merged[i] = { ...merged[i], quantity };
-    }
-  }
-  return merged;
-};
 
 /** Refuse les produits inconnus ou pas encore en vente (d'après le catalogue, pas l'objet reçu). */
 const canBuy = (id: string) => PRODUCTS.some((p) => p.id === id && isPurchasable(p));
@@ -32,6 +15,9 @@ export const useCart = () => {
   const [cart, setCart] = useState<CartItem[]>([]);
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [isCheckingOut, setIsCheckingOut] = useState(false);
+  const [checkoutError, setCheckoutError] = useState(false);
+  const checkingOut = useRef(false); // bloque le double clic avant même le nouveau rendu
+  const checkoutAttempt = useRef(0); // change quand l'essai en cours est annulé
   const uid = user?.uid;
   // Compte dont le panier enregistré a été lu : on n'écrit jamais avant cette lecture.
   const [syncedUid, setSyncedUid] = useState<string | null>(null);
@@ -65,7 +51,9 @@ export const useCart = () => {
         // Juste après un paiement, l'ancien panier n'est pas repris (le serveur le vide).
         const stored = paidUid.current === user.uid ? [] : ((cartSnap.data()?.items || []) as CartItem[]);
         // Un panier enregistré avant peut contenir des produits qui ne sont plus en vente.
-        const remoteCart = stored.filter((item) => canBuy(item.id));
+        const remoteCart = stored
+          .filter((item) => canBuy(item.id))
+          .map((item) => ({ ...item, quantity: clampQuantity(item.quantity) }));
         const previous = lastSynced.current;
         setCart((local) => {
           if (remoteCart.length === 0) return local;
@@ -114,6 +102,29 @@ export const useCart = () => {
     return () => clearTimeout(timeoutId);
   }, [cart, uid, syncedUid]);
 
+  // L'erreur de paiement ne concerne plus un panier modifié ou un tiroir refermé.
+  useEffect(() => {
+    setCheckoutError(false);
+  }, [cart, isCartOpen]);
+
+  // Tiroir refermé pendant le chargement : le paiement demandé est abandonné, sans redirection.
+  useEffect(() => {
+    if (isCartOpen || !checkingOut.current) return;
+    checkoutAttempt.current += 1;
+    checkingOut.current = false;
+    setIsCheckingOut(false);
+  }, [isCartOpen]);
+
+  // Retour depuis la page de paiement (page restaurée par le navigateur) : bouton à nouveau actif.
+  useEffect(() => {
+    const reset = () => {
+      checkingOut.current = false;
+      setIsCheckingOut(false);
+    };
+    window.addEventListener('pageshow', reset);
+    return () => window.removeEventListener('pageshow', reset);
+  }, []);
+
   const addToCart = (product: Product) => {
     if (!canBuy(product.id)) return;
     markChanged();
@@ -128,7 +139,7 @@ export const useCart = () => {
     setCart((prev) => {
       const existing = prev.find((item) => item.id === product.id);
       if (existing) {
-        return prev.map((item) => (item.id === product.id ? { ...item, quantity: item.quantity + 1 } : item));
+        return prev.map((item) => (item.id === product.id ? { ...item, quantity: clampQuantity(item.quantity + 1) } : item));
       }
       return [...prev, { ...product, quantity: 1 }];
     });
@@ -140,8 +151,7 @@ export const useCart = () => {
     setCart((prev) =>
       prev.map((item) => {
         if (item.id === id) {
-          const newQty = Math.max(1, item.quantity + delta);
-          return { ...item, quantity: newQty };
+          return { ...item, quantity: clampQuantity(item.quantity + delta) };
         }
         return item;
       }),
@@ -166,8 +176,11 @@ export const useCart = () => {
   const cartCount = cart.reduce((sum, item) => sum + item.quantity, 0);
 
   const handleCheckout = async (t: Translation) => {
-    if (cart.length === 0) return;
+    if (cart.length === 0 || checkingOut.current) return;
+    checkingOut.current = true;
+    const attempt = ++checkoutAttempt.current;
     setIsCheckingOut(true);
+    setCheckoutError(false);
 
     trackEvent('begin_checkout', {
       value: cart.reduce((sum, item) => sum + (item.price ?? 0) * item.quantity, 0),
@@ -182,6 +195,7 @@ export const useCart = () => {
 
     try {
       await whenAuthSettled().catch(() => {});
+      if (attempt !== checkoutAttempt.current) return;
       const response = await fetch('/api/create-checkout-session', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -194,19 +208,17 @@ export const useCart = () => {
       });
 
       const data = await response.json();
+      if (attempt !== checkoutAttempt.current) return;
 
-      if (data.url) {
-        window.location.href = data.url;
-      } else {
-        throw new Error(data.error || 'Failed to create checkout session');
-      }
+      if (!data.url) throw new Error(data.error || 'Failed to create checkout session');
+      // Le bouton reste en chargement pendant la redirection (voir pageshow).
+      window.location.href = data.url;
     } catch (error) {
       console.error('Checkout error:', error);
-      alert(t._lang === 'fr' 
-        ? `Erreur lors du paiement : ${error instanceof Error ? error.message : 'Détail inconnu'}` 
-        : `Payment error: ${error instanceof Error ? error.message : 'Unknown detail'}`);
-    } finally {
+      if (attempt !== checkoutAttempt.current) return;
+      checkingOut.current = false;
       setIsCheckingOut(false);
+      setCheckoutError(true);
     }
   };
 
@@ -215,6 +227,7 @@ export const useCart = () => {
     isCartOpen,
     setIsCartOpen,
     isCheckingOut,
+    checkoutError,
     addToCart,
     updateQty,
     removeFromCart,
