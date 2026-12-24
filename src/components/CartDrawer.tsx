@@ -4,7 +4,7 @@ import { Link, useLocation } from 'react-router-dom';
 import { AnimatePresence, motion, useIsPresent, useReducedMotion } from 'motion/react';
 import { MaterialBadge } from './MaterialBadge';
 import { fillOffer, OFFER } from '../config/offers';
-import { cartLines, formatEuro, freeShipping, subtotalCents, type CartLine } from '../lib/cart';
+import { cartLines, formatEuro, freeShipping, shippingCents, subtotalCents, type CartLine } from '../lib/cart';
 import { MAX_QUANTITY } from '../server/checkout';
 import type { CartItem, Lang, Translation } from '../types';
 
@@ -106,6 +106,7 @@ const Panel = ({
   const lines = cartLines(cart);
   const subtotal = subtotalCents(lines);
   const shipping = freeShipping(subtotal);
+  const fee = shippingCents(subtotal);
   const blocked = lines.some((line) => !line.available);
 
   const remove = (index: number) => {
@@ -200,10 +201,21 @@ const Panel = ({
             </ul>
 
             <div className="cart-footer">
-              <div className="cart-subtotal">
-                <span>{t.cart_subtotal}</span>
-                <span>{formatEuro(subtotal, lang)}</span>
-              </div>
+              <dl className="cart-summary">
+                <div>
+                  <dt>{t.cart_subtotal}</dt>
+                  <dd>{formatEuro(subtotal, lang)}</dd>
+                </div>
+                <div>
+                  <dt>{t.cart_shipping}</dt>
+                  <dd>{shipping.reached ? t.cart_shipping_free : formatEuro(fee, lang)}</dd>
+                </div>
+                <div className="cart-grand-total">
+                  <dt>{t.cart_total}</dt>
+                  <dd>{formatEuro(subtotal + fee, lang)}</dd>
+                </div>
+              </dl>
+              <p className="cart-discount-note">{t.cart_discount_note}</p>
               {checkoutError && (
                 <div className="cart-error" role="alert">
                   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">

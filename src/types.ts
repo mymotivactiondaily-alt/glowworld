@@ -76,6 +76,9 @@ export interface Translation {
   cart_ship_remaining: string;
   cart_ship_free: string;
   cart_subtotal: string;
+  cart_shipping: string;
+  cart_shipping_free: string;
+  cart_discount_note: string;
   cart_checkout: string;
   cart_checkout_loading: string;
   cart_promo_hint: string;
@@ -85,6 +88,7 @@ export interface Translation {
   cart_item_unavailable: string;
   cart_total: string;
   shipping_info: string;
+  shipping_fee_info: string;
   trust_badge: string;
   stock_limited: string;
   best_seller: string;

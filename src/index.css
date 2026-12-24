@@ -623,17 +623,30 @@
   background: var(--blush);
   border-top: 2px solid var(--cacao-deep);
 }
-.cart-subtotal {
+.cart-summary div {
   display: flex;
   justify-content: space-between;
   align-items: baseline;
   gap: 12px;
+}
+.cart-summary dd {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.cart-summary .cart-grand-total {
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px solid var(--line);
   font-weight: 600;
 }
-.cart-subtotal span:last-child {
+.cart-grand-total dd {
   font-family: var(--serif);
   font-weight: 400;
   font-size: 1.75rem;
+}
+.cart-discount-note {
+  font-size: 0.8rem;
+  color: var(--cacao);
 }
 .cart-error {
   display: flex;
@@ -722,7 +735,7 @@
   font-size: 1rem;
 }
 /* Écran bas (téléphone couché) : tout le panneau défile. */
-@media (max-height: 559px) {
+@media (max-height: 639px) {
   .cart-panel {
     display: block;
     overflow-y: auto;

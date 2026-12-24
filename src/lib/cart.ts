@@ -55,6 +55,10 @@ export const freeShipping = (cents: number) => {
   };
 };
 
+/** Port dû, en centimes, selon le sous-total avant remise. Rien à expédier : 0. */
+export const shippingCents = (cents: number): number =>
+  cents <= 0 || freeShipping(cents).reached ? 0 : Math.round(OFFER.shippingFee * 100);
+
 const LOCALES: Record<Lang, string> = { fr: 'fr-FR', en: 'en-IE', es: 'es-ES' };
 
 export const formatEuro = (cents: number, lang: Lang): string =>

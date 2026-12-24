@@ -1,3 +1,6 @@
+import { formatAmount, OFFER } from '../config/offers';
+import { formatEuro } from '../lib/cart';
+
 export const TermsPage = () => (
   <div className="pt-32 pb-24 px-6 max-w-3xl mx-auto prose prose-invert">
     <h1 className="text-4xl font-black uppercase tracking-tighter mb-8">Conditions Générales de Vente</h1>
@@ -60,6 +63,8 @@ export const TermsPage = () => (
       </ul>
       <p className="text-white/60 mt-2">
         Un numéro de suivi est communiqué par email dès l'expédition.
+        {' '}Frais de livraison standard, identiques pour tous les pays ouverts à la commande : {formatEuro(Math.round(OFFER.shippingFee * 100), 'fr')} TTC.
+        La livraison standard est offerte dès {formatAmount(OFFER.freeShippingFrom, 'fr')} d'achats, montant calculé avant remise.
       </p>
     </section>
 
@@ -73,7 +78,8 @@ export const TermsPage = () => (
       <p className="text-white/60 mt-2">
         Pour exercer ce droit, contactez-nous à <strong className="text-white/80">contact@glowworld2026.com</strong> en indiquant 
         votre numéro de commande. Les frais de retour sont à la charge de l'acheteur. 
-        Le remboursement intervient dans les 14 jours suivant la réception du produit retourné.
+        En cas de rétractation, nous vous remboursons le prix des produits retournés et, le cas échéant, les frais de livraison standard que vous avez payés.
+        {' '}Le remboursement intervient dans les 14 jours suivant la réception du produit retourné.
       </p>
     </section>
 
